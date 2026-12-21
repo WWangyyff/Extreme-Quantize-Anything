@@ -33,8 +33,8 @@ Start with the same INT3 archive and record the existing loader's speed and outp
 | Model | Runtime path | Baseline → optimized | Speedup | Additional check |
 |---|---|---:|---:|---|
 | [Whisper Tiny G64](whisper/cpu/README.md) | V3 float encoder → W8A8 on load | 50.44 → 44.11 ms | 1.14× | 256 clips, WER 13.35 → 13.21% |
-| [Vibed INT3 G64](supermimic/cpu/README.md) | PyTorch expansion → grouped SDOT | 489.29 → 124.38 μs | 3.93× | Spaced calls 2.605 → 1.198 ms |
-| [Transformer INT3 G64](supermimic/cpu/README.md) | PyTorch expansion → grouped SDOT | 209.33 → 86.08 μs | 2.43× | Spaced calls 2.284 → 0.737 ms |
+| [SuperMimic Vibed INT3 G64](supermimic/cpu/README.md) | PyTorch expansion → grouped SDOT | 489.29 → 124.38 μs | 3.93× | Spaced calls 2.605 → 1.198 ms |
+| [SuperMimic Transformer INT3 G64](supermimic/cpu/README.md) | PyTorch expansion → grouped SDOT | 209.33 → 86.08 μs | 2.43× | Spaced calls 2.284 → 0.737 ms |
 | [Depth V2 Small INT3 G32](depth_anything_v2/cpu/README.md) | PyTorch expansion → SME FP32 | 399.05 → 169.80 ms | 2.35× | DA-2K 94.29 → 94.29% |
 
 - **Whisper** reuses encoder weights across tiles. Direct grouped W3A8 raised G64 latency to 54.67 ms. Converting encoder linear maps and cross-attention K/V to per-channel INT8 at load reduces intermediate conversions. Token decoding keeps INT3 and two NEON dots. The WER change falls within sample uncertainty.

@@ -33,8 +33,8 @@
 | 模型 | 计算路径 | 基准 → 优化 | 加速 | 补充测量 |
 |---|---|---:|---:|---|
 | [Whisper Tiny G64](whisper/cpu/README_zh.md) | V3 浮点编码 → 加载时转 W8A8 | 50.44 → 44.11 ms | 1.14× | 256 条 WER 13.35 → 13.21% |
-| [Vibed INT3 G64](supermimic/cpu/README_zh.md) | PyTorch 展开 → 分组 SDOT | 489.29 → 124.38 μs | 3.93× | 间隔调用 2.605 → 1.198 ms |
-| [Transformer INT3 G64](supermimic/cpu/README_zh.md) | PyTorch 展开 → 分组 SDOT | 209.33 → 86.08 μs | 2.43× | 间隔调用 2.284 → 0.737 ms |
+| [SuperMimic Vibed INT3 G64](supermimic/cpu/README_zh.md) | PyTorch 展开 → 分组 SDOT | 489.29 → 124.38 μs | 3.93× | 间隔调用 2.605 → 1.198 ms |
+| [SuperMimic Transformer INT3 G64](supermimic/cpu/README_zh.md) | PyTorch 展开 → 分组 SDOT | 209.33 → 86.08 μs | 2.43× | 间隔调用 2.284 → 0.737 ms |
 | [Depth V2 Small INT3 G32](depth_anything_v2/cpu/README_zh.md) | PyTorch 展开 → SME FP32 | 399.05 → 169.80 ms | 2.35× | DA-2K 94.29 → 94.29% |
 
 - **Whisper** 的编码器按块复用权重。直接逐组 W3A8 的 G64 耗时反而增至 54.67 ms。加载时将编码器线性层和跨注意力 K/V 投影转为逐通道 INT8，减少中间换算。逐词解码保留 INT3 和 NEON 双点积。WER 的变化仍在样本不确定性内。
