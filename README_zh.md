@@ -1,24 +1,45 @@
 # 极致量化 Anything
 
-[English](README.md) · **简体中文** · [论文与上游项目](REFERENCES.md)
+[English](README.md) · **简体中文** · [交互演示](docs/README_zh.md) · [模型下载](#模型权重) · [实测结果](#实测结果) · [Agent Skill](#使用-agent-skill) · [论文与上游项目](REFERENCES.md)
 
-**🤗 Hugging Face 权重下载** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
+**一个模型能压到多小，还能把原来的任务做好？** 我们把人形机器人策略、深度估计和语音识别模型压到 INT3、INT2 或三值，重新加载后比较动作、深度图和转写。
 
-**把权重压到 INT3、INT2，甚至只剩 −1、0、+1 三个值，模型还能把原来的任务做好吗？**
+## 2.09 MiB 的策略能让机器人跳舞吗？
 
-从 INT8 降到 INT4，再从 INT4 降到 INT3，有些模型的表现会突然下滑。我们想知道，哪些误差可以在量化时补回来，哪些需要结合模型实际执行的任务去处理。
+![SuperMimic G1 仿真同步回放，依次为浮点、INT3、INT2 和三值策略](docs/media/motion.webp)
 
-我们以 [Qronos（ICLR 2026）](https://arxiv.org/abs/2505.11695) 为起点，设计了一套训练后量化（PTQ）流程，分别适配了机器人动作跟踪、单目深度估计和语音识别。我们还试了 GeoD，这是我们研究的一个三值优化器。
+[SuperMimic Vibed](supermimic/vibed/README_zh.md) 的Actor 三值化后从 **34.79 MiB 压到 2.09 MiB**，文件缩小 **16.7 倍**。上图是四个策略各自控制 G1 的 MuJoCo 仿真回放，未在真机测试。独立统计的 60 秒仿真跟踪成功率从 100% 变为 **98.83%**。在交互版切到「起身失败」，可以慢放查看三值策略在哪一刻失去平衡。
 
-这是一个持续更新的开源实验项目。受算力限制，量化实验主要在单张 RTX 4090 上完成，模型规模约为 167 万到 2.4 亿参数。我们做了一些直接对照，尚未系统消融每个步骤。希望这里的代码和结果能帮你判断，自己的模型值得尝试多低的位宽。
+> **直接体验**　[下载仓库 ZIP](https://github.com/WWangyyff/Extreme-Quantize-Anything/archive/refs/heads/main.zip)，解压后用浏览器打开 `docs/index.html`。三个演示均可离线查看，无需 GPU、Python 或模型权重。[操作说明与素材来源](docs/README_zh.md)
 
-接下来，我们会优先尝试有实际压缩需求的模型，包括大语言模型和更大的图像、视频生成模型。小模型优先在 CPU 上测量实际延迟和任务表现。
+## 哪些细节会先消失？
+
+![同一张照片的原图与 Depth Anything V2 Small 浮点、INT3、INT2、三值深度图](docs/media/depth.webp)
+
+看第二行左侧的招牌和第三行猫的尾巴。每张照片的四张深度图共用同一色阶，亮色表示更近。[Depth Anything V2 Small](depth_anything_v2/README_zh.md) 的 INT3 文件只有 **12.84 MB**，DA-2K 点对准确率为 **94.29%**。交互版支持拖动对比、切换场景和盲猜量化图，也可以[用自己的照片在 CPU 上生成对比页](docs/README_zh.md#自己的照片)。
+
+## Whisper 听漏了哪个词？
+
+> **FP32 / INT3 G16**　I haven't had a chance **yet** to tell you what a jolly little place I think this is.<br>
+> **INT3 G64**　I haven't had a chance to tell you what a jolly little place I think this is.
+
+这是 [Whisper Tiny](whisper/README_zh.md) 对同一句话的实际转写。G64 漏掉了 **yet**。在另一条样例里，反而只有 G64 听对了称谓。交互版可以逐句看差异，完整测试集的词错误率见下方表格。
+
+### 模型权重
+
+**🤗 Hugging Face** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
+
+## 量化方法
+
+我们以 [Qronos（ICLR 2026）](https://arxiv.org/abs/2505.11695) 为起点，让量化模型用自己实际产生的中间特征做校准，再调整少量浮点层。我们也测试了 GeoD，这是我们研究的一个三值优化器。量化实验主要用单张 RTX 4090，模型规模约为 167 万到 2.4 亿参数。[完整流程](#从浮点教师到部署文件)列出了每个任务的监督信号和评测边界。
 
 ## 使用 Agent Skill
 
 [`agent/` 目录](agent/)里有一个[量化研究 Skill](agent/extreme-quantize-anything/SKILL.md)，用来适配新模型或诊断失败实验。案例分别标明了仓库可核对的结果、历史实验记录和未经验证的猜想。可以先看[闭环失败案例](agent/extreme-quantize-anything/references/rollouts.md)和[实验记录模板](agent/extreme-quantize-anything/references/record.md)。
 
-用编程 Agent 打开仓库，直接发送下面任一段提示词。第一段无需 GPU、模型权重或安装依赖。
+用编程 Agent 打开仓库，直接发送下面任一段提示词。前两段无需 GPU、模型权重或安装依赖。
+
+> 我的深度模型文件不能超过 13 MB，DA-2K 准确率至少要有 94%。读一下 `depth_anything_v2/results.csv`，列出满足要求的方案，解释为什么 INT2 比 INT3 占用更多空间。只使用已有数据。
 
 > 阅读 `agent/extreme-quantize-anything/SKILL.md` 和 `whisper/results.csv`，分析 Whisper Small INT3 G64 的 WER 为什么超过 100%。区分实测现象和原因猜想，提出成本最低的同条件对照。只分析，不跑实验。
 

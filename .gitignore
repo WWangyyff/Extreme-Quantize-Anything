@@ -1,4 +1,4 @@
-# Only source, documentation and aggregate measurements belong here.
+# Only source, documentation, curated demo media and aggregate measurements belong here.
 .DS_Store
 *.egg-info/
 __pycache__/
@@ -59,3 +59,6 @@ weights/
 /whisper/train_audio.json
 /whisper/test-*.json
 /whisper/dev-*.json
+
+# Curated simulation replay used by the public demo.
+!/docs/media/g1.mp4

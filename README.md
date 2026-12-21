@@ -1,24 +1,45 @@
 # Extreme Quantize Anything
 
-**English** · [简体中文](README_zh.md) · [Papers and upstream projects](REFERENCES.md)
+**English** · [简体中文](README_zh.md) · [Interactive demos](docs/README.md) · [Weights](#model-weights) · [Results](#benchmark-results) · [Agent skill](#use-the-agent-skill) · [References](REFERENCES.md)
 
-**🤗 Hugging Face weights** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
+**How small can a model get before it stops doing its job?** We compress humanoid controllers, depth estimators and speech models to INT3, INT2 or ternary weights, reload the files and check what the models actually do.
 
-**How well can a model perform with INT3, INT2, or just three possible values per weight (−1, 0, +1)?**
+## Can a 2.09 MiB policy dance?
 
-Some models lose accuracy abruptly on the way from INT8 to INT4 or from INT4 to INT3. We want to understand which errors we can correct during quantization and which ones require a closer look at the task.
+![Four independently controlled G1 robots in MuJoCo, from left to right FP32, INT3, INT2 and ternary](docs/media/motion.webp)
 
-We built a post-training quantization (PTQ) workflow around [Qronos (ICLR 2026)](https://arxiv.org/abs/2505.11695) and adapted it to humanoid motion tracking, monocular depth estimation and speech recognition. We also tested GeoD, a ternary optimizer we developed.
+The [SuperMimic Vibed](supermimic/vibed/README.md) Actor shrank from **34.79 MiB to 2.09 MiB**, a **16.7×** reduction. Each policy controls its own G1 in MuJoCo simulation. No robot hardware was tested. In a separate 60-second tracking benchmark, completion went from 100% to **98.83%**. Try “Failed recovery” in the interactive replay to see where the ternary policy loses balance.
 
-This is an ongoing open-source project. For quantization we used a single RTX 4090 to test models ranging from about 1.67 million to 240 million parameters. We ran direct comparisons but have yet to isolate the contribution of every step. We hope the code and measurements help you decide how low to go with your own models.
+> **Try it offline**　[Download the repository ZIP](https://github.com/WWangyyff/Extreme-Quantize-Anything/archive/refs/heads/main.zip), unzip it and open `docs/index.html` in your browser. All three demos work without a GPU, Python or model downloads. [Controls and sources](docs/README.md)
 
-Next we plan to explore models where storage is a practical constraint, including large language models and larger image and video generators. For small models we start by measuring CPU latency and task quality.
+## Which details disappear first?
+
+![Input photos followed by FP32, INT3, INT2 and ternary depth maps from Depth Anything V2 Small](docs/media/depth.webp)
+
+Look at the sign on the left in the second row and the cat's tail in the third. All four maps of a photo use the same color scale. Brighter means closer. [Depth Anything V2 Small](depth_anything_v2/README.md) fits in **12.84 MB** at INT3 with **94.29%** DA-2K pair accuracy. Drag the divider, hide the labels for a blind test or [compare your own photo on CPU](docs/README.md#your-own-photo).
+
+## Which word did Whisper miss?
+
+> **FP32 / INT3 G16**　I haven't had a chance **yet** to tell you what a jolly little place I think this is.<br>
+> **INT3 G64**　I haven't had a chance to tell you what a jolly little place I think this is.
+
+These [Whisper Tiny](whisper/README.md) transcripts come from the same LibriSpeech clip. The interactive demo also includes a pronoun change, a title only the smaller file got right, and a perfect match across all three models. See below for full test-set word error rates.
+
+### Model weights
+
+**🤗 Hugging Face** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
+
+## Quantization approach
+
+We start from [Qronos (ICLR 2026)](https://arxiv.org/abs/2505.11695), calibrate with the quantized model's own intermediate features and adjust selected floating-point layers. We also tested GeoD, a ternary optimizer we developed. Most PTQ runs used one RTX 4090 on models with 1.67M to 240M parameters. The [workflow](#from-floating-point-teacher-to-packed-model) explains each task's supervision and evaluation limits.
 
 ## Use the agent skill
 
 The [`agent/` directory](agent/) contains a [PTQ research skill](agent/extreme-quantize-anything/SKILL.md) for adapting a new model or diagnosing a failed run. It separates published results, historical experiments and untested explanations. Start with the [closed-loop failures](agent/extreme-quantize-anything/references/rollouts.md) or the [run record](agent/extreme-quantize-anything/references/record.md).
 
-Open this checkout in a coding agent and paste either prompt. The first needs no GPU, weights or installation.
+Open this checkout in a coding agent and paste any prompt below. The first two need no GPU, weights or installation.
+
+> I have a 13 MB file budget and need at least 94% DA-2K accuracy. Read `depth_anything_v2/results.csv`, list the options that fit and explain why INT2 takes more space than INT3. Use existing results only.
 
 > Read `agent/extreme-quantize-anything/SKILL.md` and `whisper/results.csv`. Explain why Whisper Small INT3 G64 WER exceeded 100%. Separate observations from hypotheses and propose the cheapest matched comparison. Do not run experiments.
 

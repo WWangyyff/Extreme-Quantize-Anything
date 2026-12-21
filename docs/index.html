@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Extreme Quantize Anything · Demos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="shell top">
+    <div class="identity">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#3156ed"/><path fill="#fff" d="M8 8h23v6H8zm0 8h17v6H8zm0 8h11v6H8z"/></svg>
+      <span>Extreme Quantize Anything</span>
+    </div>
+    <nav aria-label="Demos">
+      <a href="#motion" data-zh="机器人">Motion</a>
+      <a href="#depth" data-zh="深度图">Depth</a>
+      <a href="#speech" data-zh="语音转写">Speech</a>
+    </nav>
+    <div class="tools"><button id="lang" type="button">中文</button>
+      <a class="code" href="https://github.com/WWangyyff/Extreme-Quantize-Anything" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div></header>
+  <noscript>Enable JavaScript to explore the comparisons. 请启用 JavaScript 查看对比。</noscript>
+  <main class="shell">
+    <section id="motion">
+      <div class="hero">
+        <div>
+          <div class="tag">01 / SuperMimic Vibed · G1</div>
+          <h1 data-zh="只用 2.09 MiB，机器人还会跳舞吗？">Can a 2.09 MiB policy dance?</h1>
+          <p data-zh="四个策略从相同状态出发，各自控制机器人。画面来自 MuJoCo 仿真，未在真机测试。">Four policies start from the same state and control their own G1 in MuJoCo simulation.</p>
+        </div>
+        <div class="metric"><strong>16.7×</strong><span data-zh="三值策略文件压缩倍数">Ternary file compression</span></div>
+      </div>
+      <div class="selector" id="moves"></div>
+      <div class="player">
+        <div id="legend" class="columns"></div>
+        <div class="film">
+          <video muted playsinline preload="auto" poster="media/cover.webp" src="media/g1.mp4" aria-label="MuJoCo · G1"></video>
+          <div id="stop" hidden data-zh="已终止 · 定格">Stopped · frozen</div>
+        </div>
+        <div id="heights" class="columns"></div>
+        <div class="controls">
+          <button id="play" aria-label="Play"></button>
+          <span id="stamp">0.00</span>
+          <input aria-label="Timeline" id="scrub" type="range" step="1" min="0" max="199" value="0">
+          <span id="end">8.00 s</span>
+          <button id="speed">1×</button>
+        </div>
+      </div>
+      <div class="caption"><span id="motion-note"></span><span id="clip" class="mono"></span></div>
+      <div class="footnote">
+        <h2 data-zh="换一个起点，结果还一样吗？">What happens across many starts?</h2>
+        <p data-zh="在单独的 60 秒 MuJoCo-Warp 仿真评测中，5,120 个起点覆盖 40 个动作文件，其中 24 个文件也用于校准。下方是完整窗口通过率，视频仅展示另外录制的样例。">A separate 60-second MuJoCo-Warp benchmark covers 5,120 starts from 40 motion files, 24 also used for calibration. The rates below measure full-window completion. The replay is illustrative.</p>
+        <div class="four" id="rates"></div>
+      </div>
+    </section>
+    <section id="depth" hidden>
+      <div class="hero">
+        <div>
+          <div class="tag">02 / Depth Anything V2 · Small</div>
+          <h1 data-zh="能看出哪边是 INT3 吗？">Can you spot INT3?</h1>
+          <p data-zh="拖动分界线比较深度图。也可以隐藏标签，猜一猜哪一侧经过量化。">Drag the divider to compare depth maps, or hide the labels and guess the quantized side.</p>
+        </div>
+        <div class="metric"><strong>7.73×</strong><span data-zh="INT3 文件压缩倍数">INT3 file compression</span></div>
+      </div>
+      <div id="scenes" class="selector"></div>
+      <div class="grid">
+        <div>
+          <div id="wipe">
+            <img id="right" alt="B"><img id="left" alt="A">
+            <div class="badge" id="a"></div><div class="badge" id="b"></div>
+            <div id="line"><b>‹ ›</b></div>
+            <input id="slider" type="range" min="0" max="100" value="50" aria-label="A / B">
+          </div>
+          <div class="scale"><span data-zh="远">Far</span><i></i><span data-zh="近">Near</span></div>
+          <div class="challenge">
+            <button id="blind"></button>
+            <span id="choices" hidden><button id="guessA">A</button> <button id="guessB">B</button></span>
+            <span id="verdict" role="status"></span>
+          </div>
+        </div>
+        <aside>
+          <div class="tag" data-zh="输入照片">Input photograph</div>
+          <img id="photo" alt="RGB">
+          <div class="tag" data-zh="模型 · 文件大小 · DA-2K 准确率">Model · File · DA-2K accuracy</div>
+          <div id="candidates"></div>
+        </aside>
+      </div>
+      <div class="footnote">
+        <h2 data-zh="如何读图">Reading the maps</h2>
+        <p data-zh="这些是本机 CPU 的预计算结果。每张照片用 FP32 输出的第 1 到第 99 百分位统一映射颜色，并用平方根拉开远处的层次。亮色表示更近，深度没有米制单位。表中准确率来自 DA-2K 的 2,068 对像素，与展示照片分开评测。">These maps were precomputed on CPU. For each photo, all models share the FP32 1st–99th percentile color range and a square-root curve for distant detail. Brighter means closer. Depth is relative. Accuracy comes from 2,068 DA-2K pairs evaluated separately.</p>
+        <p data-zh="为什么 INT2 比 INT3 文件更大？INT3 额外压缩了组尺度与部分块外权重。三值行使用二次目标方案。">Why is INT2 larger? The INT3 file also compresses group scales and selected weights outside the blocks. Ternary uses the quadratic recipe.</p>
+      </div>
+    </section>
+    <section id="speech" hidden>
+      <div class="hero">
+        <div>
+          <div class="tag">03 / Whisper · Tiny</div>
+          <h1 data-zh="哪个词听错了？">Which word changed?</h1>
+          <p data-zh="同一句英语，三份模型各自转写。切换样例，查看错词、漏词和完全相同的结果。">Three independent English transcripts of the same utterance. Explore substitutions, omissions and exact matches.</p>
+        </div>
+        <div class="metric"><strong>4.07×</strong><span data-zh="INT3 G16 文件压缩倍数">INT3 G16 file compression</span></div>
+      </div>
+      <div id="utterances" class="selector"></div>
+      <div class="listen">
+        <div class="audio-meta"><b id="sample-id"></b><span id="duration"></span></div>
+        <svg id="wave" viewBox="0 0 864 88" aria-hidden="true"></svg>
+        <div class="tag" data-zh="参考文本 · 已规范化">Reference · normalized</div>
+        <p id="reference"></p>
+      </div>
+      <div id="transcripts"></div>
+      <div class="footnote">
+        <h2 data-zh="单句与完整测试集">One clip versus a full test set</h2>
+        <p data-zh="样例来自 LibriSpeech 上的 M5 CPU V3 实测，展示语音能量和转写，不含录音。彩色标注指出有差异的词，错误数按英文规范化后的词序列计算。下方为独立全量评测的 test-clean / test-other 词错误率（%），越低越好。">These LibriSpeech examples show energy envelopes and real M5 CPU V3 outputs, without recordings. Highlights locate differences. Error counts use normalized English words. Below are full test-clean / test-other word error rates (%) from a separate evaluation. Lower is better.</p>
+        <div class="four" id="wer"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">
+    <span data-zh="离线演示 · 所有结果均已预计算">Offline demo · Precomputed results</span>
+    <a href="https://github.com/WWangyyff/Extreme-Quantize-Anything/blob/main/docs/README.md" target="_blank" rel="noopener" data-zh="数据来源与复现 ↗">Sources &amp; reproduction ↗</a>
+  </footer>
+  <script src="samples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
