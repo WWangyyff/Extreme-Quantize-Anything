@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README_zh.md) · [Papers and upstream projects](REFERENCES.md)
 
+**🤗 Hugging Face weights** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
+
 **How well can a model perform with INT3, INT2, or just three possible values per weight (−1, 0, +1)?**
 
 Some models lose accuracy abruptly on the way from INT8 to INT4 or from INT4 to INT3. We want to understand which errors we can correct during quantization and which ones require a closer look at the task.
