@@ -2,6 +2,8 @@
 
 [English](README.md) · **简体中文** · [论文与上游项目](REFERENCES.md)
 
+**🤗 Hugging Face 权重下载** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
+
 **把权重压到 INT3、INT2，甚至只剩 −1、0、+1 三个值，模型还能把原来的任务做好吗？**
 
 从 INT8 降到 INT4，再从 INT4 降到 INT3，有些模型的表现会突然下滑。我们想知道，哪些误差可以在量化时补回来，哪些需要结合模型实际执行的任务去处理。
