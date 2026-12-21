@@ -1,0 +1,98 @@
+{
+  "pseudo": {
+    "seconds": 10.259958849288523,
+    "peak": 3123446784,
+    "reserved": 3313500160,
+    "card_mib": 3636
+  },
+  "fp_test-clean": {
+    "seconds": 37.22187864873558,
+    "peak": 3140791296,
+    "reserved": 3393191936,
+    "card_mib": 3712
+  },
+  "fp_test-other": {
+    "seconds": 40.14547205530107,
+    "peak": 3145317888,
+    "reserved": 3393191936,
+    "card_mib": 3712
+  },
+  "compile": {
+    "seconds": 1.5671521155163646,
+    "peak": 9175040,
+    "reserved": 20971520,
+    "card_mib": 496
+  },
+  "s16": {
+    "seconds": 79.0199114754796,
+    "peak": 13270240768,
+    "reserved": 18610126848,
+    "card_mib": 18262
+  },
+  "q16": {
+    "seconds": 37.75972531083971,
+    "peak": 13270240768,
+    "reserved": 14468251648,
+    "card_mib": 14312
+  },
+  "s64": {
+    "seconds": 51.00724496226758,
+    "peak": 13270240768,
+    "reserved": 18603835392,
+    "card_mib": 18256
+  },
+  "q64": {
+    "seconds": 37.260489660315216,
+    "peak": 13270240768,
+    "reserved": 14470348800,
+    "card_mib": 14314
+  },
+  "s16_test-clean": {
+    "seconds": 38.041141274385154,
+    "peak": 3140791296,
+    "reserved": 3393191936,
+    "card_mib": 3750
+  },
+  "s16_test-other": {
+    "seconds": 41.03948757611215,
+    "peak": 3145317888,
+    "reserved": 3393191936,
+    "card_mib": 3750
+  },
+  "q16_test-clean": {
+    "seconds": 38.292591030709445,
+    "peak": 3141725184,
+    "reserved": 3393191936,
+    "card_mib": 3750
+  },
+  "q16_test-other": {
+    "seconds": 41.893801962025464,
+    "peak": 3274921472,
+    "reserved": 3552575488,
+    "card_mib": 3902
+  },
+  "s64_test-clean": {
+    "seconds": 38.4583090916276,
+    "peak": 3142659584,
+    "reserved": 3393191936,
+    "card_mib": 3750
+  },
+  "s64_test-other": {
+    "seconds": 40.654094834811985,
+    "peak": 3142659584,
+    "reserved": 3393191936,
+    "card_mib": 3750
+  },
+  "q64_test-clean": {
+    "seconds": 151.02153791766614,
+    "peak": 3274135040,
+    "reserved": 3634364416,
+    "card_mib": 3980
+  },
+  "q64_test-other": {
+    "seconds": 168.86088461615145,
+    "peak": 3274948608,
+    "reserved": 3632267264,
+    "card_mib": 3978
+  }
+}

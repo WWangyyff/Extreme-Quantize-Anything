@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="506" viewBox="0 0 1200 506" role="img" aria-labelledby="title desc">
+  <title id="title">G1 量化工作流</title>
+  <desc id="desc">三轮轨迹均由冻结的世界模型生成。先按教师示范拟合初版，再用初版到达的状态拟合前九层，最后配对学生特征与教师动作，闭式拟合浮点输出层。</desc>
+  <rect width="1200" height="506" rx="16" fill="#FFFFFF"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Hiragino Sans GB, sans-serif" text-anchor="middle">
+    <text x="223" y="48" font-size="25" font-weight="700" fill="#006D64">谁在世界模型里控制 G1？</text>
+    <text x="615" y="48" font-size="25" font-weight="700" fill="#006D64">浮点教师提供什么监督？</text>
+    <text x="1007" y="48" font-size="25" font-weight="700" fill="#006D64">用这些信号更新什么？</text>
+    <circle cx="30" cy="120" r="17" fill="#006D64"/>
+    <text x="30" y="127" font-size="21" font-weight="700" fill="white">1</text>
+    <rect x="57" y="72" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="223" y="111" font-size="24" font-weight="700" fill="#0F2B42">浮点教师</text>
+    <text x="223" y="146" font-size="21" font-weight="500" fill="#34566B">跟踪校准动作</text>
+    <path d="M400 120h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="449" y="72" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="615" y="111" font-size="24" font-weight="700" fill="#0F2B42">教师各层的输出</text>
+    <text x="615" y="146" font-size="21" font-weight="500" fill="#34566B">记录示范时的网络响应</text>
+    <path d="M792 120h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="841" y="72" width="332" height="96" fill="#DFF4EF" rx="10"/>
+    <text x="1007" y="111" font-size="24" font-weight="700" fill="#006D64">拟合初版量化策略</text>
+    <text x="1007" y="146" font-size="21" font-weight="500" fill="#006D64">逐层量化全部 10 层</text>
+    <circle cx="30" cy="236" r="17" fill="#006D64"/>
+    <text x="30" y="243" font-size="21" font-weight="700" fill="white">2</text>
+    <rect x="57" y="188" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="223" y="227" font-size="24" font-weight="700" fill="#0F2B42">初版量化策略</text>
+    <text x="223" y="262" font-size="21" font-weight="500" fill="#34566B">自己选择动作，生成新轨迹</text>
+    <path d="M400 236h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="449" y="188" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="615" y="227" font-size="24" font-weight="700" fill="#0F2B42">同一状态下的教师输出</text>
+    <text x="615" y="262" font-size="21" font-weight="500" fill="#34566B">在初版到达的状态上逐层计算</text>
+    <path d="M792 236h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="841" y="188" width="332" height="96" fill="#DFF4EF" rx="10"/>
+    <text x="1007" y="227" font-size="24" font-weight="700" fill="#006D64">重新拟合前 9 层</text>
+    <text x="1007" y="262" font-size="21" font-weight="500" fill="#006D64">使用量化主干的实际输入</text>
+    <circle cx="30" cy="352" r="17" fill="#006D64"/>
+    <text x="30" y="359" font-size="21" font-weight="700" fill="white">3</text>
+    <rect x="57" y="304" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="223" y="343" font-size="24" font-weight="700" fill="#0F2B42">量化主干＋教师输出层</text>
+    <text x="223" y="378" font-size="21" font-weight="500" fill="#34566B">接回浮点输出层，再跑一次</text>
+    <path d="M400 352h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="449" y="304" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="615" y="343" font-size="24" font-weight="700" fill="#0F2B42">教师的 29 维动作</text>
+    <text x="615" y="378" font-size="21" font-weight="500" fill="#34566B">与量化主干的隐藏特征配对</text>
+    <path d="M792 352h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="841" y="304" width="332" height="96" fill="#0F2B42" rx="10"/>
+    <text x="1007" y="343" font-size="24" font-weight="700" fill="white">闭式拟合浮点输出层</text>
+    <text x="1007" y="378" font-size="21" font-weight="500" fill="#E2F7F0">导出可独立部署的 Actor</text>
+    <rect x="27" y="422" width="1146" height="64" fill="#E9F6F3" rx="10"/>
+    <text x="140" y="463" font-size="24" font-weight="700" fill="#006D64">部署时</text>
+    <text x="423" y="463" font-size="23" font-weight="600" fill="#0F2B42">10 帧观测历史 ＋ 10 帧未来参考</text>
+    <text x="665" y="463" font-size="26" font-weight="700" fill="#006D64">→</text>
+    <text x="779" y="463" font-size="24" font-weight="700" fill="#006D64">量化 Actor</text>
+    <text x="894" y="463" font-size="26" font-weight="700" fill="#006D64">→</text>
+    <text x="1037" y="463" font-size="23" font-weight="600" fill="#0F2B42">29 维关节动作</text>
+  </g>
+</svg>

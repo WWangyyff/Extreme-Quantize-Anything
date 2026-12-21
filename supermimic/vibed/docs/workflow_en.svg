@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="506" viewBox="0 0 1200 506" role="img" aria-labelledby="title desc">
+  <title id="title">G1 quantization workflow</title>
+  <desc id="desc">Three rollouts in a frozen world model fit the draft, nine body layers and the floating action head.</desc>
+  <rect width="1200" height="506" rx="16" fill="#FFFFFF"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <text x="223" y="48" font-size="25" font-weight="700" fill="#006D64">Who controls G1?</text>
+    <text x="615" y="48" font-size="25" font-weight="700" fill="#006D64">Teacher supervision</text>
+    <text x="1007" y="48" font-size="25" font-weight="700" fill="#006D64">What changes?</text>
+    <circle cx="30" cy="120" r="17" fill="#006D64"/>
+    <text x="30" y="127" font-size="19" font-weight="700" fill="white">1</text>
+    <rect x="57" y="72" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="223" y="111" font-size="22" font-weight="700" fill="#0F2B42">Floating-point teacher</text>
+    <text x="223" y="146" font-size="19" font-weight="500" fill="#34566B">Track calibration motions</text>
+    <path d="M400 120h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="449" y="72" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="615" y="111" font-size="22" font-weight="700" fill="#0F2B42">Teacher layer outputs</text>
+    <text x="615" y="146" font-size="19" font-weight="500" fill="#34566B">Record the demonstrations</text>
+    <path d="M792 120h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="841" y="72" width="332" height="96" fill="#DFF4EF" rx="10"/>
+    <text x="1007" y="111" font-size="22" font-weight="700" fill="#006D64">Draft policy</text>
+    <text x="1007" y="146" font-size="19" font-weight="500" fill="#006D64">Quantize all 10 layers</text>
+    <circle cx="30" cy="236" r="17" fill="#006D64"/>
+    <text x="30" y="243" font-size="19" font-weight="700" fill="white">2</text>
+    <rect x="57" y="188" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="223" y="227" font-size="22" font-weight="700" fill="#0F2B42">Draft policy</text>
+    <text x="223" y="262" font-size="19" font-weight="500" fill="#34566B">Collect student trajectories</text>
+    <path d="M400 236h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="449" y="188" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="615" y="227" font-size="22" font-weight="700" fill="#0F2B42">Same-state targets</text>
+    <text x="615" y="262" font-size="19" font-weight="500" fill="#34566B">Evaluate each teacher layer</text>
+    <path d="M792 236h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="841" y="188" width="332" height="96" fill="#DFF4EF" rx="10"/>
+    <text x="1007" y="227" font-size="22" font-weight="700" fill="#006D64">First nine layers</text>
+    <text x="1007" y="262" font-size="19" font-weight="500" fill="#006D64">Fit on actual student inputs</text>
+    <circle cx="30" cy="352" r="17" fill="#006D64"/>
+    <text x="30" y="359" font-size="19" font-weight="700" fill="white">3</text>
+    <rect x="57" y="304" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="223" y="343" font-size="22" font-weight="700" fill="#0F2B42">Body + teacher head</text>
+    <text x="223" y="378" font-size="19" font-weight="500" fill="#34566B">Roll out the updated policy</text>
+    <path d="M400 352h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="449" y="304" width="332" height="96" fill="#F0F5F9" rx="10"/>
+    <text x="615" y="343" font-size="22" font-weight="700" fill="#0F2B42">29-D teacher action</text>
+    <text x="615" y="378" font-size="19" font-weight="500" fill="#34566B">Pair with student features</text>
+    <path d="M792 352h35m-10 -10 10 10 -10 10" fill="none" stroke="#417782" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="841" y="304" width="332" height="96" fill="#0F2B42" rx="10"/>
+    <text x="1007" y="343" font-size="22" font-weight="700" fill="white">Floating action head</text>
+    <text x="1007" y="378" font-size="19" font-weight="500" fill="#E2F7F0">Solve by ridge regression</text>
+    <rect x="27" y="422" width="1146" height="64" fill="#E9F6F3" rx="10"/>
+    <text x="140" y="463" font-size="22" font-weight="700" fill="#006D64">At inference</text>
+    <text x="423" y="463" font-size="23" font-weight="600" fill="#0F2B42">10 past + 10 future frames</text>
+    <text x="665" y="463" font-size="26" font-weight="700" fill="#006D64">→</text>
+    <text x="779" y="463" font-size="22" font-weight="700" fill="#006D64">Quantized Actor</text>
+    <text x="894" y="463" font-size="26" font-weight="700" fill="#006D64">→</text>
+    <text x="1037" y="463" font-size="23" font-weight="600" fill="#0F2B42">29 joint offsets</text>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+include quantize.sh README_zh.md results.csv plain.py
+recursive-include docs *.md *.svg
+recursive-include benchmarks *.csv *.json
+recursive-include tests *.py

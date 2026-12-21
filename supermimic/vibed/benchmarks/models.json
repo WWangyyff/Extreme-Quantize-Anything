@@ -1,0 +1,23 @@
+{
+  "int3": {
+    "bytes": 3835348,
+    "sha256": "3c9b4760de5ca42076ef78192ffe769172da48fb60ad17cdeab154bfc4ce2e92",
+    "seconds": 3.4638248905539513,
+    "quantized": 9101312,
+    "groups": 143488
+  },
+  "int2": {
+    "bytes": 2679748,
+    "sha256": "4f9a45c97664bf7cb09e483e58e1a4e9112785047f69f2a1cceb70083bc50592",
+    "seconds": 3.4596936255693436,
+    "quantized": 9101312,
+    "groups": 143488
+  },
+  "geod": {
+    "bytes": 2186551,
+    "sha256": "d06207580203edf92fab4814c4f4739c102d3ddbca888dc0c227e5c1c647973b",
+    "seconds": 4.328664846718311,
+    "quantized": 9101312,
+    "groups": 143488
+  }
+}

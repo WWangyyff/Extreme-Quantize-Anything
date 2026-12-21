@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supermimic-g1-quant"
+version = "0.1.0"
+description = "SuperMimic G1 | 9.5x to 16.7x Actor file compression vs FP32 with INT3, INT2 and ternary weights"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "torch>=2.6"]
+
+[project.optional-dependencies]
+sim = ["mujoco>=3.3,<4"]
+test = ["pytest>=8", "mujoco>=3.3,<4"]
+
+[project.scripts]
+g1quant = "g1quant.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["g1quant*"]
+
+[tool.setuptools.package-data]
+g1quant = ["*.cu","*.json"]
+"g1quant._vibed" = ["LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]

@@ -1,0 +1,162 @@
+{
+  "f16v16_sm_ln": {
+    "params": {
+      "source": "f16v16_sm",
+      "reg": 0.01,
+      "mode": "logit",
+      "k": 8,
+      "alpha": 1.0
+    }
+  },
+  "f16v16_sm": {
+    "params": {
+      "mode": "both",
+      "source": "f16v16"
+    }
+  },
+  "f16v16": {
+    "params": {
+      "name": "f16v16",
+      "enc": 3,
+      "dec": 3,
+      "vocab": 3,
+      "reg": 0.1,
+      "beta": 1.0,
+      "solver": "cd",
+      "grid": "both",
+      "extra": "",
+      "n": 512,
+      "audio": 128,
+      "cover": 32,
+      "seed": 0,
+      "dreg": -1.0,
+      "dbeta": -1.0,
+      "mixed": "",
+      "table": "center:0.1",
+      "enconly": "",
+      "prompt": 0,
+      "alpha": 1.0,
+      "bits": 3,
+      "mode": "",
+      "bsize": 16,
+      "weighted": 0.0,
+      "group": 16,
+      "vgroup": 16
+    }
+  },
+  "qf16_sm": {
+    "params": {
+      "mode": "both",
+      "source": "qf16"
+    }
+  },
+  "qf16": {
+    "params": {
+      "name": "qf16",
+      "enc": 3,
+      "dec": 3,
+      "vocab": 3,
+      "reg": 0.1,
+      "beta": 0.0,
+      "solver": "qonly",
+      "grid": "orig",
+      "extra": "",
+      "n": 512,
+      "audio": 128,
+      "cover": 32,
+      "seed": 0,
+      "dreg": -1.0,
+      "dbeta": -1.0,
+      "mixed": "",
+      "table": "std:0.10",
+      "enconly": "",
+      "prompt": 0,
+      "alpha": 1.0,
+      "bits": 3,
+      "mode": "",
+      "bsize": 16,
+      "weighted": 0.0,
+      "group": 16,
+      "vgroup": 16
+    }
+  },
+  "centerV_sm_ln": {
+    "params": {
+      "source": "centerV_sm",
+      "reg": 0.01,
+      "mode": "logit",
+      "k": 8,
+      "alpha": 1.0
+    }
+  },
+  "centerV_sm": {
+    "params": {
+      "mode": "both",
+      "source": "centerV"
+    }
+  },
+  "centerV": {
+    "params": {
+      "name": "centerV",
+      "enc": 3,
+      "dec": 3,
+      "vocab": 3,
+      "reg": 0.1,
+      "beta": 1.0,
+      "solver": "cd",
+      "grid": "both",
+      "extra": "",
+      "n": 512,
+      "audio": 128,
+      "cover": 32,
+      "seed": 0,
+      "dreg": -1.0,
+      "dbeta": -1.0,
+      "mixed": "",
+      "table": "center:0.1",
+      "enconly": "",
+      "prompt": 0,
+      "alpha": 1.0,
+      "bits": 3,
+      "mode": "",
+      "bsize": 16,
+      "weighted": 0.0
+    }
+  },
+  "q3reg03_sm": {
+    "params": {
+      "mode": "both",
+      "source": "q3reg03"
+    }
+  },
+  "q3reg03": {
+    "params": {
+      "name": "q3reg03",
+      "enc": 3,
+      "dec": 3,
+      "vocab": 3,
+      "reg": 0.03,
+      "beta": 0.0,
+      "solver": "qonly",
+      "grid": "orig",
+      "extra": "",
+      "n": 512,
+      "audio": 128,
+      "cover": 32,
+      "seed": 0,
+      "dreg": -1.0,
+      "dbeta": -1.0,
+      "mixed": "",
+      "table": "std:0.03",
+      "enconly": "",
+      "prompt": 0,
+      "alpha": 1.0,
+      "bits": 3,
+      "mode": "",
+      "bsize": 16,
+      "weighted": 0.0,
+      "group": 64,
+      "vgroup": 64
+    }
+  }
+}
