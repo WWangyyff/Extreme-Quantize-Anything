@@ -1,6 +1,6 @@
 # Whisper · INT3 G16 / G64
 
-[English](README.md) · **简体中文** · [全部计数和耗时](results.csv) · [Small 显存与耗时](small_costs.json) · [论文与来源](../REFERENCES.md)
+[English](README.md) · **简体中文** · [全部计数和耗时](results.csv) · [Small 显存与耗时](small_costs.json) · [论文与来源](../REFERENCES.md) · [Whisper Tiny · M5 CPU 加速与复测](cpu/README_zh.md)
 
 OpenAI 多语言教师，评测为英文转写。下表每格依次为 LibriSpeech **test-clean / test-other 的词错误率 WER，单位 %，越低越好**。文件大小按十进制 MB 计算，完整流程与对应直接量化文件相差不到 2 KB。
 

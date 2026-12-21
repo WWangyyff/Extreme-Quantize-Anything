@@ -10,9 +10,38 @@
 
 我们以 [Qronos（ICLR 2026）](https://arxiv.org/abs/2505.11695) 为起点，设计了一套训练后量化（PTQ）流程，分别适配了机器人动作跟踪、单目深度估计和语音识别。我们还试了 GeoD，这是我们研究的一个三值优化器。
 
-这是一个持续更新的开源实验项目。受算力限制，目前的实验都在单张 RTX 4090 上完成，模型规模约为 167 万到 2.4 亿参数。我们做了一些直接对照，尚未系统消融每个步骤。希望这里的代码和结果能帮你判断，自己的模型值得尝试多低的位宽。
+这是一个持续更新的开源实验项目。受算力限制，量化实验主要在单张 RTX 4090 上完成，模型规模约为 167 万到 2.4 亿参数。我们做了一些直接对照，尚未系统消融每个步骤。希望这里的代码和结果能帮你判断，自己的模型值得尝试多低的位宽。
 
-接下来，我们会优先尝试有实际压缩需求的模型，包括大语言模型和更大的图像、视频生成模型。我们也计划开发低比特推理算子，让更小的模型文件在实际使用中也能跑得更快。
+接下来，我们会优先尝试有实际压缩需求的模型，包括大语言模型和更大的图像、视频生成模型。小模型优先在 CPU 上测量实际延迟和任务表现。
+
+## 使用 Agent Skill
+
+[`agent/` 目录](agent/)里有一个[量化研究 Skill](agent/extreme-quantize-anything/SKILL.md)，用来适配新模型或诊断失败实验。案例分别标明了仓库可核对的结果、历史实验记录和未经验证的猜想。可以先看[闭环失败案例](agent/extreme-quantize-anything/references/rollouts.md)和[实验记录模板](agent/extreme-quantize-anything/references/record.md)。
+
+用编程 Agent 打开仓库，直接发送下面任一段提示词。第一段无需 GPU、模型权重或安装依赖。
+
+> 阅读 `agent/extreme-quantize-anything/SKILL.md` 和 `whisper/results.csv`，分析 Whisper Small INT3 G64 的 WER 为什么超过 100%。区分实测现象和原因猜想，提出成本最低的同条件对照。只分析，不跑实验。
+
+> 按 `agent/extreme-quantize-anything/SKILL.md` 的流程，用单张 RTX 4090 在两小时内把 `./my_model` 中的模型量化到 INT3。在开发集上比较浮点教师和直接 Qronos，目标是准确率下降不超过 1 个百分点。重新加载选出的打包文件，在留出集上评测一次，汇报实际字节数、任务表现和失败案例。
+
+如需在 Codex 中跨项目复用，可把整个 `agent/extreme-quantize-anything/` 文件夹复制到 `~/.codex/skills/`，在新会话中用 `$extreme-quantize-anything` 调用。请保留仓库以供读取模型代码和 CSV。运行实验时仍按各模型的说明单独安装依赖。
+
+## 低比特 CPU 推理加速
+
+先从同一份 INT3 文件出发，记录原加载器的速度和输出。按计算形状选择算子，再用独立转写或闭环仿真检查行为。下面是 **Apple M5 本机纯 CPU** 数据。语音取每条平均耗时，SuperMimic 用 M5 回放 MuJoCo 仿真输入，取连续调用的单步中位数，未在 G1 真机测试，均不含加载。
+
+| 模型 | 计算路径 | 基准 → 优化 | 加速 | 补充测量 |
+|---|---|---:|---:|---|
+| [Whisper Tiny G64](whisper/cpu/README_zh.md) | V3 浮点编码 → 加载时转 W8A8 | 50.44 → 44.11 ms | 1.14× | 256 条 WER 13.35 → 13.21% |
+| [Vibed INT3 G64](supermimic/cpu/README_zh.md) | PyTorch 展开 → 分组 SDOT | 489.29 → 124.38 μs | 3.93× | 间隔调用 2.605 → 1.198 ms |
+| [Transformer INT3 G64](supermimic/cpu/README_zh.md) | PyTorch 展开 → 分组 SDOT | 209.33 → 86.08 μs | 2.43× | 间隔调用 2.284 → 0.737 ms |
+| [Depth V2 Small INT3 G32](depth_anything_v2/cpu/README_zh.md) | PyTorch 展开 → SME FP32 | 399.05 → 169.80 ms | 2.35× | DA-2K 94.29 → 94.29% |
+
+- **Whisper** 的编码器按块复用权重。直接逐组 W3A8 的 G64 耗时反而增至 54.67 ms。加载时将编码器线性层和跨注意力 K/V 投影转为逐通道 INT8，减少中间换算。逐词解码保留 INT3 和 NEON 双点积。WER 的变化仍在样本不确定性内。
+- **SuperMimic** 的小批量推理使用 Arm NEON 点积。保留三位码和组尺度，加载时把扣除零点的码展开为字节。也可直接读压缩码，或再计算一份激活残差以减小动作误差。使用 LAFAN1 校准版和原生 MuJoCo，Transformer 与下文 BONES-SEED 表的权重不同。尚无 G1 真机测速。每次调用前休眠 20 ms 的[离线复测](supermimic/cpu/paced.csv)显示，间隔调用的延迟明显高于连续调用。
+- **Depth V2** 对同一份 INT3 文件按块计算注意力，融合残差和深度头卷积。计时包含预处理和输出插值，取 24 张图各跑三轮的轮均值中位数。全部 2,068 对像素判断的对错保持一致。再将线性层转为 W8A8，耗时 153.68 ms，准确率 93.67%。相比优化浮点版再加速 1.10×。计时在 M5 接入电源后完成。
+
+> 阅读 [Agent 加速指南](agent/extreme-quantize-anything/references/acceleration.md)，先检查我的 CPU 指令集和模型输入形状，再对同一份 INT3 文件比较热循环与实际调用间隔下的中位数、P95、常驻数组和任务误差。保留失败的对照。
 
 ## 实测结果
 
@@ -20,14 +49,14 @@
 
 | 模型与使用入口 | 完整方案 | 教师文件 → 部署文件 | 压缩 | 教师 → 量化后的任务表现 |
 |---|---|---:|---:|---|
-| [SuperMimic Vibed](supermimic/vibed/README_zh.md) | GeoD 三值 G64 | 34.79 → 2.09 MiB | **16.7×** | 60 秒成功率 100 → 98.83%，回报 0.90582 → 0.83427 |
-| [SuperMimic Transformer](supermimic/transformer/README_zh.md) | INT3 G64 | 6.68 → 0.755 MB | **8.84×** | 整段成功率 99.444 → 99.429%，回报 0.939025 → 0.936970 |
+| [SuperMimic Vibed](supermimic/vibed/README_zh.md) | GeoD 三值 G64 | 34.79 → 2.09 MiB | **16.7×** | 60 秒成功率 100 → 98.83% |
+| [SuperMimic Transformer](supermimic/transformer/README_zh.md) | INT3 G64 | 6.68 → 0.755 MB | **8.84×** | 整段成功率 99.444 → 99.429% |
 | [Depth Anything V2 Small](depth_anything_v2/README_zh.md) | INT3 G32 | 99.22 → 12.84 MB | **7.73×** | DA-2K 准确率 95.16 → 94.29% |
 | [Whisper Tiny](whisper/README_zh.md) | INT3 G16 | 75.57 → 18.55 MB | **4.07×** | WER 7.50 / 16.49 → 8.31 / 18.55% |
 | [Whisper Base](whisper/README_zh.md) | INT3 G16 | 145.26 → 35.17 MB | **4.13×** | WER 4.99 / 11.85 → 5.58 / 12.34% |
 | [Whisper Small](whisper/README_zh.md) | INT3 G16 | 483.62 → 114.79 MB | **4.21×** | WER 3.37 / 7.48 → 3.39 / 7.71% |
 
-压缩倍数按实际文件字节数计算，包含尺度、偏置和保留的浮点层。机器人只比较 Actor，Whisper 的基准为官方多语言检查点。MB 为十进制，MiB 为二进制。加载器将权重解包为浮点张量，文件压缩倍数不代表推理加速或显存节省倍数。G64 表示同一输出行内每 64 个输入权重共享一组量化参数。三值码为 −1、0、+1，偏置保留浮点。
+压缩倍数按实际文件字节数计算，包含尺度、偏置和保留的浮点层。机器人只比较 Actor，Whisper 的基准为官方多语言检查点。MB 为十进制，MiB 为二进制。上表的默认评测加载器将权重解包为浮点张量，文件压缩倍数不代表推理加速或显存节省倍数。G64 表示同一输出行内每 64 个输入权重共享一组量化参数。三值码为 −1、0、+1，偏置保留浮点。
 
 ## 完整流程比普通 Qronos 改善了多少
 
@@ -49,7 +78,7 @@ WER 为 LibriSpeech test-clean / test-other 的词错误率（%）。变化按�
 
 **三值优化器对照**
 
-在 Vibed 上保持完整流程不变，将 Qronos 三值换成 GeoD 后，60 秒成功率由 88.89% 升到 98.83%。在 [Transformer 的 12,949 段动作](supermimic/transformer/results.csv)上，同为 451,524 字节，失败数从 140 降到 119，平均归一化回报从 0.882847 升到 0.918259。Transformer 未跑普通 Qronos 对照。在 Depth 上，二次目标三值版 82.79% 优于 GeoD 的 81.00%。
+在 Vibed 上保持完整流程不变，将 Qronos 三值换成 GeoD 后，60 秒成功率由 88.89% 升到 98.83%。在 [Transformer 的 12,949 段动作](supermimic/transformer/results.csv)上，同为 451,524 字节，失败数从 140 降到 119。Transformer 未跑普通 Qronos 对照。在 Depth 上，二次目标三值版 82.79% 优于 GeoD 的 81.00%。
 
 ## 从浮点教师到部署文件
 

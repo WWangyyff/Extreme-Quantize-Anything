@@ -1,6 +1,6 @@
 # SuperMimic · G1
 
-**English** · [简体中文](README_zh.md)
+**English** · [简体中文](README_zh.md) · [G1 · Arm CPU acceleration and reproduction](cpu/README.md)
 
 | Adapter | Teacher and motions | Quantized layers | Evaluation |
 |---|---|---|---|

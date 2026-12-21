@@ -1,6 +1,6 @@
 # Depth Anything V2 Small · G32
 
-[English](README.md) · **简体中文** · [原始计数与字节数](results.csv) · [论文与来源](../REFERENCES.md)
+[English](README.md) · **简体中文** · [原始计数与字节数](results.csv) · [论文与来源](../REFERENCES.md) · [M5 CPU](cpu/README_zh.md)
 
 在 DA-2K 上判断一对像素中哪个更近。INT3 比强 Qronos 对照多答对 **28 对**，比浮点教师少答对 18 对。数据共 1,033 张图、2,068 对像素。相等按错误计。
 

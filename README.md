@@ -10,9 +10,38 @@ Some models lose accuracy abruptly on the way from INT8 to INT4 or from INT4 to 
 
 We built a post-training quantization (PTQ) workflow around [Qronos (ICLR 2026)](https://arxiv.org/abs/2505.11695) and adapted it to humanoid motion tracking, monocular depth estimation and speech recognition. We also tested GeoD, a ternary optimizer we developed.
 
-This is an ongoing open-source project. With a single RTX 4090, we have tested models ranging from about 1.67 million to 240 million parameters. We ran direct comparisons but have yet to isolate the contribution of every step. We hope the code and measurements help you decide how low to go with your own models.
+This is an ongoing open-source project. For quantization we used a single RTX 4090 to test models ranging from about 1.67 million to 240 million parameters. We ran direct comparisons but have yet to isolate the contribution of every step. We hope the code and measurements help you decide how low to go with your own models.
 
-Next we plan to explore models where storage is a practical constraint, including large language models and larger image and video generators. We also plan to build low-bit inference kernels so that smaller models can run faster.
+Next we plan to explore models where storage is a practical constraint, including large language models and larger image and video generators. For small models we start by measuring CPU latency and task quality.
+
+## Use the agent skill
+
+The [`agent/` directory](agent/) contains a [PTQ research skill](agent/extreme-quantize-anything/SKILL.md) for adapting a new model or diagnosing a failed run. It separates published results, historical experiments and untested explanations. Start with the [closed-loop failures](agent/extreme-quantize-anything/references/rollouts.md) or the [run record](agent/extreme-quantize-anything/references/record.md).
+
+Open this checkout in a coding agent and paste either prompt. The first needs no GPU, weights or installation.
+
+> Read `agent/extreme-quantize-anything/SKILL.md` and `whisper/results.csv`. Explain why Whisper Small INT3 G64 WER exceeded 100%. Separate observations from hypotheses and propose the cheapest matched comparison. Do not run experiments.
+
+> Follow `agent/extreme-quantize-anything/SKILL.md` to quantize my model in `./my_model` to INT3 on one RTX 4090 within two hours. Compare the teacher and direct Qronos on development data. Aim for at most one percentage point of accuracy loss. Reload the best packed file, evaluate once on the held-out set and report bytes, quality and failures.
+
+For reuse in Codex, optionally copy the entire `agent/extreme-quantize-anything/` folder into `~/.codex/skills/` and invoke `$extreme-quantize-anything` in a new session. Keep the checkout available for the model code and CSVs. Each model still uses its own environment.
+
+## Low-bit CPU inference
+
+Start with the same INT3 archive and record the existing loader's speed and outputs. Select kernels by workload, then check free transcription or closed-loop simulation. The following **Apple M5 CPU** timings exclude loading. Speech reports mean time per clip and policies report median step latency over continuous calls replaying MuJoCo inputs on M5. No G1 hardware was tested.
+
+| Model | Runtime path | Baseline → optimized | Speedup | Additional check |
+|---|---|---:|---:|---|
+| [Whisper Tiny G64](whisper/cpu/README.md) | V3 float encoder → W8A8 on load | 50.44 → 44.11 ms | 1.14× | 256 clips, WER 13.35 → 13.21% |
+| [Vibed INT3 G64](supermimic/cpu/README.md) | PyTorch expansion → grouped SDOT | 489.29 → 124.38 μs | 3.93× | Spaced calls 2.605 → 1.198 ms |
+| [Transformer INT3 G64](supermimic/cpu/README.md) | PyTorch expansion → grouped SDOT | 209.33 → 86.08 μs | 2.43× | Spaced calls 2.284 → 0.737 ms |
+| [Depth V2 Small INT3 G32](depth_anything_v2/cpu/README.md) | PyTorch expansion → SME FP32 | 399.05 → 169.80 ms | 2.35× | DA-2K 94.29 → 94.29% |
+
+- **Whisper** reuses encoder weights across tiles. Direct grouped W3A8 raised G64 latency to 54.67 ms. Converting encoder linear maps and cross-attention K/V to per-channel INT8 at load reduces intermediate conversions. Token decoding keeps INT3 and two NEON dots. The WER change falls within sample uncertainty.
+- **SuperMimic** uses Arm NEON dot products for small batches. Keep the three-bit codebook and group scales, expanding centered codes to bytes on load. Optional kernels read packed codes or add a second activation residual to reduce action error. This panel uses LAFAN1 calibration and native MuJoCo. Transformer weights differ from the BONES-SEED table below. G1 hardware remains untested. [Offline probes](supermimic/cpu/paced.csv) sleeping 20 ms before each call showed substantially higher latency than continuous calls.
+- **Depth V2** tiles attention and fuses residual and depth-head operations on the same INT3 file. Timings include preprocessing and output interpolation, taking the median of three round means over 24 images. Correctness matched on all 2,068 pairs. Rounding linear layers to W8A8 took 153.68 ms at 93.67% accuracy. This is a further 1.10× over optimized FP32. Depth timings were measured on AC power.
+
+> Read the [agent acceleration guide](agent/extreme-quantize-anything/references/acceleration.md). Check my CPU features and input shapes. Compare the same INT3 file under continuous calls and realistic request spacing. Report median, P95, resident arrays, task drift and failed alternatives.
 
 ## Benchmark results
 
@@ -20,14 +49,14 @@ This repository includes quantization, packing, loading and evaluation code plus
 
 | Model and guide | Full recipe | Teacher → packed file | Ratio | Teacher → quantized model |
 |---|---|---:|---:|---|
-| [SuperMimic Vibed](supermimic/vibed/README.md) | GeoD ternary G64 | 34.79 → 2.09 MiB | **16.7×** | 60 s success 100 → 98.83%, return 0.90582 → 0.83427 |
-| [SuperMimic Transformer](supermimic/transformer/README.md) | INT3 G64 | 6.68 → 0.755 MB | **8.84×** | Clip success 99.444 → 99.429%, return 0.939025 → 0.936970 |
+| [SuperMimic Vibed](supermimic/vibed/README.md) | GeoD ternary G64 | 34.79 → 2.09 MiB | **16.7×** | 60 s success 100 → 98.83% |
+| [SuperMimic Transformer](supermimic/transformer/README.md) | INT3 G64 | 6.68 → 0.755 MB | **8.84×** | Clip success 99.444 → 99.429% |
 | [Depth Anything V2 Small](depth_anything_v2/README.md) | INT3 G32 | 99.22 → 12.84 MB | **7.73×** | DA-2K accuracy 95.16 → 94.29% |
 | [Whisper Tiny](whisper/README.md) | INT3 G16 | 75.57 → 18.55 MB | **4.07×** | WER 7.50 / 16.49 → 8.31 / 18.55% |
 | [Whisper Base](whisper/README.md) | INT3 G16 | 145.26 → 35.17 MB | **4.13×** | WER 4.99 / 11.85 → 5.58 / 12.34% |
 | [Whisper Small](whisper/README.md) | INT3 G16 | 483.62 → 114.79 MB | **4.21×** | WER 3.37 / 7.48 → 3.39 / 7.71% |
 
-Ratios compare actual file sizes, including scales, biases and floating-point layers. Robot results cover the Actor only. Whisper uses the official multilingual checkpoints. MB is decimal and MiB is binary. The loaders expand weights to floating point, so storage ratios do not measure inference speed or device memory savings. G64 shares quantization parameters across 64 input weights in one output row. Ternary weights use −1, 0 and +1 with floating-point biases.
+Ratios compare actual file sizes, including scales, biases and floating-point layers. Robot results cover the Actor only. Whisper uses the official multilingual checkpoints. MB is decimal and MiB is binary. The original evaluation loaders expand weights to floating point, so storage ratios do not measure inference speed or device memory savings. G64 shares quantization parameters across 64 input weights in one output row. Ternary weights use −1, 0 and +1 with floating-point biases.
 
 ## How much does the workflow improve on direct Qronos?
 
@@ -49,7 +78,7 @@ WER is word error rate (%) on LibriSpeech test-clean / test-other. Changes in pe
 
 **Comparing ternary optimizers**
 
-Within the full workflow, switching from ternary Qronos to GeoD raises Vibed 60 s success from 88.89% to 98.83%. Across [12,949 Transformer clips](supermimic/transformer/results.csv), failures drop from 140 to 119 and mean normalized return rises from 0.882847 to 0.918259 at the same 451,524 bytes. We did not run direct Qronos for the Transformer. For depth, the quadratic ternary solver scores 82.79% versus 81.00% for GeoD.
+Within the full workflow, switching from ternary Qronos to GeoD raises Vibed 60 s success from 88.89% to 98.83%. Across [12,949 Transformer clips](supermimic/transformer/results.csv), failures drop from 140 to 119 at the same 451,524 bytes. We did not run direct Qronos for the Transformer. For depth, the quadratic ternary solver scores 82.79% versus 81.00% for GeoD.
 
 ## From floating-point teacher to packed model
 

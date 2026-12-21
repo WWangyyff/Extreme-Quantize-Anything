@@ -1,17 +1,19 @@
 # Extreme Quantization · SuperMimic Vibed
 
-**English** · [简体中文](README_zh.md) · [All comparisons](results.csv) · [References](../../REFERENCES.md)
+**English** · [简体中文](README_zh.md) · [All comparisons](results.csv) · [References](../../REFERENCES.md) · [G1 · Arm CPU acceleration and reproduction](../cpu/README.md)
+
+**M5 replay of simulated inputs · no G1 hardware test.** INT3 G64 median per step was **489.29 → 124.38 μs** for continuous calls (3.93×) and **2.605 → 1.198 ms** after sleeping 20 ms before each call. See the [loader vs grouped SDOT comparison](../cpu/README.md) for Actor-only timings.
 
 **Up to 16.7× smaller G1 Actor files**
 
-For the 29-DoF G1, the ternary policy shrinks from **34.79 MiB to 2.09 MiB**. Across 40 motion files in simulation it achieves **98.83%** success over 60 seconds and retains **92.10%** of teacher return. INT3 retains **99.33%**.
+For the 29-DoF G1, the ternary policy shrinks from **34.79 MiB to 2.09 MiB**. Across 40 motion files in simulation it achieves **98.83%** success over 60 seconds.
 
-| Policy | Actor size | Ratio vs FP32 | 30 s success | 60 s success | Normalized return at 60 s | Return retained |
-|---|---:|---:|---:|---:|---:|---:|
-| FP teacher | 34.79 MiB | 1.0× | 100% | 100% | 0.90582 | 100% |
-| Qronos INT3 | 3.66 MiB | **9.5×** | 100% | 100% | 0.89970 | 99.33% |
-| Qronos INT2 | 2.56 MiB | **13.6×** | 99.04% | 97.40% | 0.85218 | 94.08% |
-| GeoD ternary | 2.09 MiB | **16.7×** | 99.34% | 98.83% | 0.83427 | 92.10% |
+| Policy | Actor size | Ratio vs FP32 | 30 s success | 60 s success |
+|---|---:|---:|---:|---:|
+| FP teacher | 34.79 MiB | 1.0× | 100% | 100% |
+| Qronos INT3 | 3.66 MiB | **9.5×** | 100% | 100% |
+| Qronos INT2 | 2.56 MiB | **13.6×** | 99.04% | 97.40% |
+| GeoD ternary | 2.09 MiB | **16.7×** | 99.34% | 98.83% |
 
 Ratios divide the FP32 Actor file size by the [packed size](benchmarks/models.json), including scales, biases, normalization and the floating head. INT8 codes alone would take one quarter of the FP32 space. We did not run an INT8 benchmark. Our loader expands the weights to floating point at runtime.
 
@@ -19,12 +21,12 @@ We evaluated 10,240 starts at 30 s and 5,120 at 60 s in Isaac Lab / MuJoCo-Warp.
 
 ## Direct Qronos comparisons
 
-| Method G64 | 30 s success | 60 s success | 60 s return |
-|---|---:|---:|---:|
-| Direct INT3 → Full INT3 | 99.98 → 100% | 99.94 → 100% | 0.89561 → 0.89970 |
-| Direct INT2 → Full INT2 | 93.67 → 99.04% | 88.07 → 97.40% | 0.79212 → 0.85218 |
-| Direct ternary → Full Qronos ternary | 0 → 94.80% | 0 → 88.89% | 0.03033 → 0.74686 |
-| Full Qronos ternary → Full GeoD | 94.80 → 99.34% | 88.89 → 98.83% | 0.74686 → 0.83427 |
+| Method G64 | 30 s success | 60 s success |
+|---|---:|---:|
+| Direct INT3 → Full INT3 | 99.98 → 100% | 99.94 → 100% |
+| Direct INT2 → Full INT2 | 93.67 → 99.04% | 88.07 → 97.40% |
+| Direct ternary → Full Qronos ternary | 0 → 94.80% | 0 → 88.89% |
+| Full Qronos ternary → Full GeoD | 94.80 → 99.34% | 88.89 → 98.83% |
 
 Direct Qronos fits nine layers once with bias correction on fixed physical teacher trajectories and keeps the teacher head. Both pipelines use 49,152 states per body fit. The full workflow also spends compute on a draft and final head calibration. The 40 files include 24 calibration files. The teacher has seen these motions. Results average two student passes at 30 s and one pass for the teacher and all 60 s runs. See [pass counts](results.csv). The direct ternary failure applies to these settings.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extreme Quantize Anything"
+  short_description: "Quantize models, diagnose failures and speed up CPU inference"
+  default_prompt: "Use $extreme-quantize-anything to design a budgeted INT3 comparison for my model and explain which failure to test first."

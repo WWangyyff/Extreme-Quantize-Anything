@@ -1,6 +1,6 @@
 # Depth Anything V2 Small · G32
 
-**English** · [简体中文](README_zh.md) · [Counts and bytes](results.csv) · [References](../REFERENCES.md)
+**English** · [简体中文](README_zh.md) · [Counts and bytes](results.csv) · [References](../REFERENCES.md) · [M5 CPU](cpu/README.md)
 
 On DA-2K the task is to identify which of two pixels is closer. INT3 gets **28 more pairs right** than the stronger Qronos baseline and 18 fewer than the floating teacher. The test covers 2,068 pairs across 1,033 images. Ties count as errors.
 

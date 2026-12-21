@@ -1,6 +1,6 @@
 # SuperMimic · G1
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · [G1 · Arm CPU 加速与复测](cpu/README_zh.md)
 
 | 适配器 | 教师与动作 | 量化对象 | 指标 |
 |---|---|---|---|

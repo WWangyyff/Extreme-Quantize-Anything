@@ -1,6 +1,6 @@
 # Whisper · INT3 G16 / G64
 
-**English** · [简体中文](README_zh.md) · [Counts and timing](results.csv) · [Small memory and timing](small_costs.json) · [References](../REFERENCES.md)
+**English** · [简体中文](README_zh.md) · [Counts and timing](results.csv) · [Small memory and timing](small_costs.json) · [References](../REFERENCES.md) · [Whisper Tiny · M5 CPU acceleration and reproduction](cpu/README.md)
 
 We evaluate OpenAI's multilingual models on English transcription. Each pair reports **word error rate (WER) in percent on LibriSpeech test-clean / test-other, lower is better**. Sizes use decimal MB. Corresponding direct and full files differ by less than 2 KB.
 

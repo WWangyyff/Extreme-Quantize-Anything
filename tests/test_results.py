@@ -95,13 +95,117 @@ class Reports(unittest.TestCase):
                         scores[model, split, "full" + g], scores[model, split, "q" + g]
                     )
 
+    def test_arm_cpu(self):
+        rows = results("supermimic/cpu")
+
+        def read(file):
+            with (ROOT / "supermimic/cpu" / file).open() as f:
+                return list(csv.DictReader(f))
+
+        times, spaced = read("trials.csv"), read("paced.csv")
+        self.assertEqual(len(rows), 14)
+        self.assertEqual(len(times), 126)
+        self.assertEqual(len(spaced), 12)
+        for actor in ("transformer", "vibed"):
+            engines = {r["engine"]: r for r in rows if r["actor"] == actor}
+            self.assertEqual(len(engines), 7)
+            ref = engines["torch"]
+            for key, r in engines.items():
+                select = [
+                    v for v in times if v["actor"] == actor and v["engine"] == key
+                ]
+                self.assertEqual(sum(int(v["n"]) for v in select), int(r["timed"]))
+                self.assertAlmostEqual(
+                    float(ref["median_us"]) / float(r["median_us"]),
+                    float(r["speedup_vs_torch"]),
+                    delta=0.0001,
+                )
+                self.assertEqual(
+                    int(r["passed"]) - int(ref["passed"]),
+                    int(r["wins"]) - int(r["losses"]),
+                )
+                if key != "teacher":
+                    self.assertEqual(r["source_sha256"], ref["source_sha256"])
+            for field in ("action_rmse", "action_max_abs", "passed"):
+                self.assertEqual(engines["packed"][field], engines["group"][field])
+            for r in spaced:
+                if r["actor"] == actor:
+                    self.assertEqual(int(r["n"]), 2 * int(ref["inputs"]))
+                    t = [
+                        float(r[k]) for k in ("median_us", "p95_us", "p99_us", "max_us")
+                    ]
+                    self.assertEqual(sorted(t), t)
+
+    def test_depth_cpu(self):
+        rows = {r["engine"]: r for r in results("depth_anything_v2/cpu")}
+        with (ROOT / "depth_anything_v2/cpu/trials.csv").open() as f:
+            times = list(csv.DictReader(f))
+        self.assertEqual(set(rows), {"torch", "teacher", "sdpa", "float", "row"})
+        ref = rows["torch"]
+        for key, row in rows.items():
+            trials = [r for r in times if r["engine"] == key]
+            self.assertEqual(len(trials), 3)
+            self.assertEqual(sum(int(r["n"]) for r in trials), 72)
+            for measure in ("total_ms", "model_ms"):
+                self.assertAlmostEqual(
+                    sorted(float(r[measure]) for r in trials)[1], float(row[measure])
+                )
+            for trial in trials:
+                self.assertAlmostEqual(
+                    sum(float(trial[k]) for k in ("prep_ms", "model_ms", "resize_ms")),
+                    float(trial["total_ms"]),
+                )
+            self.assertAlmostEqual(
+                float(ref["total_ms"]) / float(row["total_ms"]),
+                float(row["speedup_vs_torch"]),
+            )
+            if key in ("teacher", "sdpa"):
+                self.assertFalse(row["correct"])
+                continue
+            self.assertEqual(int(row["pairs"]), 2068)
+            self.assertAlmostEqual(
+                100 * int(row["correct"]) / 2068, float(row["accuracy_pct"])
+            )
+            self.assertEqual(
+                int(row["correct"]) - int(ref["correct"]),
+                int(row["wins"]) - int(row["losses"]),
+            )
+        self.assertLess(float(rows["float"]["max_relative_l2"]), 1e-4)
+
+    def test_tiny_cpu(self):
+        def read(file):
+            with (ROOT / "whisper/cpu" / file).open() as f:
+                return {r["method"]: r for r in csv.DictReader(f)}
+
+        a, b, pooled = (
+            read("summary.csv"),
+            read("extra/summary.csv"),
+            read("pooled.csv"),
+        )
+        self.assertEqual(set(a), set(b))
+        self.assertEqual(set(a), set(pooled))
+        for k, r in pooled.items():
+            for f in ("words", "errors", "n"):
+                self.assertEqual(int(r[f]), int(a[k][f]) + int(b[k][f]))
+            self.assertAlmostEqual(
+                float(r["wer"]), 100 * int(r["errors"]) / int(r["words"]), delta=0.00051
+            )
+            self.assertAlmostEqual(
+                float(r["ms"]),
+                0.25 * float(a[k]["ms"]) + 0.75 * float(b[k]["ms"]),
+                delta=0.00051,
+            )
+
     def test_bilingual_guides(self):
         guides = [
             ROOT,
             ROOT / "supermimic",
+            ROOT / "supermimic/cpu",
+            ROOT / "whisper/cpu",
             ROOT / "supermimic/vibed",
             ROOT / "supermimic/transformer",
             ROOT / "depth_anything_v2",
+            ROOT / "depth_anything_v2/cpu",
             ROOT / "whisper",
         ]
         paths = [folder / "README_zh.md" for folder in guides]
@@ -124,12 +228,14 @@ class Reports(unittest.TestCase):
                             self.assertEqual(Path(local).name, filename)
 
                 def examples(guide):
-                    return re.findall(r"```(?:bash|python)\n(.*?)\n```", guide, re.S)
+                    return re.findall(
+                        r"```(?:bash|python)\n(.*?)\n```", guide, re.DOTALL
+                    )
 
                 self.assertEqual(examples(en), examples(zh))
 
                 def measurements(guide):
-                    tables = re.findall(r"(?:^\|.*\n)+", guide + "\n", re.M)
+                    tables = re.findall(r"(?:^\|.*\n)+", guide + "\n", re.MULTILINE)
                     return [
                         [
                             [
