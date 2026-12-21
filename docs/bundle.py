@@ -24,21 +24,24 @@ def bundle(target, *, custom=None, stem=None):
     page = page.replace(
         '<link rel="stylesheet" href="style.css">', "<style>" + style + "</style>"
     )
+    movies = ("cover.webp", "g1.mp4", "transformer.webp", "transformer.mp4")
     if custom is None:
         media = HERE / "media"
         keys = ("dog", "tokyo", "cat", "river", "city")
-        for filename in ("cover.webp", "g1.mp4"):
+        for filename in movies:
             page = page.replace("media/" + filename, uri(media / filename))
+        page = page.replace(
+            'href="downloads/', 'href="https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/'
+        )
         data = (HERE / "samples.js").read_text(encoding="utf-8")
     else:
         if not stem or not stem.isascii() or not stem.isalnum():
             raise ValueError("Unexpected scene name")
         media, keys = custom, (stem,)
-        page = (
-            page.replace("<nav ", "<nav hidden ")
-            .replace('src="media/g1.mp4"', "")
-            .replace('poster="media/cover.webp"', "")
-        )
+        page = page.replace("<nav ", "<nav hidden ")
+        for filename in movies:
+            attr = "poster" if filename.endswith(".webp") else "src"
+            page = page.replace(f'{attr}="media/{filename}"', "")
         page = page.replace(
             "Extreme Quantize Anything · Demos", "Depth Anything V2 · Compare"
         )

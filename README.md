@@ -4,13 +4,19 @@
 
 **How small can a model get before it stops doing its job?** We compress humanoid controllers, depth estimators and speech models to INT3, INT2 or ternary weights, reload the files and check what the models actually do.
 
+## SuperMimic Transformer · 99.78% of teacher return in 0.755 MB
+
+[**Watch FP32 vs INT3 in simulation**](https://wwangyyff.github.io/Extreme-Quantize-Anything/?lang=en#transformer) · [**Download INT3 G64 weights**](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [Loading guide](supermimic/transformer/README.md)
+
+Across 12,949 simulated G1 clips from BONES-SEED, the Actor shrank from **6.679 MB to 0.755 MB (8.84×)**. Mean normalized return went from 0.939025 to 0.936970 and clip success from 99.444% to **99.429%**. No hardware tests.
+
 ## Can a 2.09 MiB policy dance?
 
 ![Four independently controlled G1 robots in MuJoCo, from left to right FP32, INT3, INT2 and ternary](docs/media/motion.webp)
 
 The [SuperMimic Vibed](supermimic/vibed/README.md) Actor shrank from **34.79 MiB to 2.09 MiB**, a **16.7×** reduction. Each policy controls its own G1 in MuJoCo simulation. No robot hardware was tested. In a separate 60-second tracking benchmark, completion went from 100% to **98.83%**. Try “Failed recovery” in the interactive replay to see where the ternary policy loses balance.
 
-> **Try it offline**　[Download the repository ZIP](https://github.com/WWangyyff/Extreme-Quantize-Anything/archive/refs/heads/main.zip), unzip it and open `docs/index.html` in your browser. All three demos work without a GPU, Python or model downloads. [Controls and sources](docs/README.md)
+> **Try it offline**　[Download the repository ZIP](https://github.com/WWangyyff/Extreme-Quantize-Anything/archive/refs/heads/main.zip), unzip it and open `docs/index.html` in your browser. All four demos work without a GPU, Python or model downloads. [Controls and sources](docs/README.md)
 
 ## Which details disappear first?
 
@@ -26,6 +32,8 @@ Look at the sign on the left in the second row and the cat's tail in the third. 
 These [Whisper Tiny](whisper/README.md) transcripts come from the same LibriSpeech clip. The interactive demo also includes a pronoun change, a title only the smaller file got right, and a perfect match across all three models. See below for full test-set word error rates.
 
 ### Model weights
+
+**GitHub** · [SuperMimic Transformer · BONES-SEED INT3 G64](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [Apache-2.0](supermimic/transformer/README.md#int3-g64)
 
 **🤗 Hugging Face** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
 
@@ -66,7 +74,7 @@ Start with the same INT3 archive and record the existing loader's speed and outp
 
 ## Benchmark results
 
-This repository includes quantization, packing, loading and evaluation code plus aggregate results. Obtain weights and datasets separately from the upstream projects.
+This repository includes quantization, packing, loading and evaluation code plus aggregate results. The BONES-SEED INT3 G1 Transformer is included. Obtain teachers and datasets from the upstream projects.
 
 | Model and guide | Full recipe | Teacher → packed file | Ratio | Teacher → quantized model |
 |---|---|---:|---:|---|

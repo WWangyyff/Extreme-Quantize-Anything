@@ -2,6 +2,38 @@
 
 [English](README.md) · **简体中文** · [结果 CSV](results.csv) · [上游与论文](../../REFERENCES.md) · [G1 · Arm CPU 加速与复测](../cpu/README_zh.md)
 
+### INT3 G64
+
+[**观看浮点教师与 INT3 并排仿真**](https://wwangyyff.github.io/Extreme-Quantize-Anything/?lang=zh#transformer) · [**下载 INT3 G64 权重**](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [ZIP](../../docs/downloads/supermimic-g1-bones-int3-g64.zip)
+
+在 BONES-SEED 的 12,949 段 G1 仿真动作上，Actor 从 **6.679 MB 压到 0.755 MB（8.84×）**，平均归一化回报从 0.939025 变为 0.936970，整段成功率从 99.444% 变为 **99.429%**。未做真机测试。
+
+**平均归一化回报保留率 99.78%**，取 INT3 与教师的平均回报之比。每段等权，提前终止后的剩余步数计零。
+
+从本目录执行下方「准备与运行」中的依赖安装和源码准备步骤，执行到 `python prepare_sources.py "$META" "$UNI"` 即可。只检查 Actor 时无需 GPU、教师权重或动作库，可在克隆前设置 `GIT_LFS_SKIP_SMUDGE=1` 跳过大文件。以下命令解压仓库中的下载包并验证 CPU 前向输出。
+
+```bash
+python -m zipfile -e ../../docs/downloads/supermimic-g1-bones-int3-g64.zip runs/bones-int3
+PYTHONPATH=external python - <<'PY'
+import hashlib
+from pathlib import Path
+import torch
+from jbase import load_actor
+
+path = Path("runs/bones-int3/int3.npz")
+assert hashlib.sha256(path.read_bytes()).hexdigest() == "02f54a1f8d16f164a3ca7fd3e708f672646891959c43b451c5436e4af0c2f770"
+actor = load_actor(path)
+with torch.inference_mode():
+    action = actor(torch.zeros(1, 10, 99), torch.zeros(1, 730))
+assert action.shape == (1, 29) and torch.isfinite(action).all()
+print(action.shape)
+PY
+```
+
+请将 `int3.npz`（755,442 字节）与 `int3.json` 放在一起。加载时展开为浮点。该 Actor 由 MetaCircle AI Joint Muon 的策略经量化、回采和动作头重拟合得到，随包提供 Apache-2.0 的 LICENSE 和上游 NOTICE。训练数据包含 [Bones Studio](https://bones.studio/) 的动作数据。请遵循 [BONES 许可](https://huggingface.co/datasets/bones-studio/seed/blob/main/LICENSE.md)，包括对高风险用途和竞争性数据集的限制。
+
+### 评测结果
+
 **M5 仿真输入回放，未在 G1 真机测试**。INT3 G64 单步中位数为 **209.33 → 86.08 μs**（连续调用，2.43×），每次先休眠 20 ms 时为 **2.284 → 0.737 ms**。仅计 Actor 前向，详见[原加载器和分组 SDOT 对照](../cpu/README_zh.md)。计时用 LAFAN1 校准版，下表是另一份 BONES-SEED 校准权重的任务结果。
 
 采用 [MetaCircle AI 的 2026-11-26 Joint Muon 记录](https://github.com/MetaCircleAI/supermimic-speedrun/tree/d5a951904b001d3ab948fd5cb32b318dc69f6336/records/2026-11-26_joint_muon)，读取第 1,600 轮联合检查点中的 `pi`，环境定义来自 [Uni-SuperMimic](https://github.com/Motphys/Uni-SuperMimic/tree/d78a5e2bc26ee26c3a94ae10418b7fb9018836ee)。这组结果没有单独跑静态 Qronos。所有低比特行都使用完整流程，没有针对性恢复。

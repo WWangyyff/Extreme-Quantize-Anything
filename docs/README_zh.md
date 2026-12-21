@@ -8,7 +8,15 @@
 python docs/bundle.py runs/eqa-demo.html
 ```
 
-### 机器人
+### SuperMimic Transformer
+
+[**观看浮点教师与 INT3 并排仿真**](https://wwangyyff.github.io/Extreme-Quantize-Anything/?lang=zh#transformer) · [**下载 INT3 G64 权重**](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [加载指南](../supermimic/transformer/README_zh.md)
+
+左侧为浮点教师，右侧为 BONES-SEED 版 INT3。每段均从第 0 帧同一状态启动，两套策略分别在原生 MuJoCo 中以 50 Hz 独立控制 G1，权重解包后用 CPU FP32 推理。画面使用相同相机位置，以 25 fps 同步回放。点击章节跳转到跳跃（0 秒）、转身（3 秒）、下蹲（7.6 秒）或举臂（13.2 秒）。
+
+这四段是精选的成功样例。另一次 MuJoCo-Warp 仿真评测覆盖 12,949 段，平均归一化回报保留率为 **99.78%**，未做真机测试。训练数据包含 [Bones Studio](https://bones.studio/) 的动作数据。单文件版的视频可以离线观看，下载权重需要联网。
+
+### SuperMimic Vibed
 
 切换舞蹈、摔倒与起身、起身失败。拖动进度条对比同一时刻，或点击速度按钮在 1×、0.5× 和 0.25× 之间切换。机器人下方的数字是骨盆高度，单位为米。
 
@@ -20,7 +28,7 @@ python docs/bundle.py runs/eqa-demo.html
 | fallAndGetUp1_subject4 | 11–19 s | 8–16 s |
 | fallAndGetUp2_subject3 | 12–19 s | 16–23 s |
 
-最后一段的三值策略在原动作 14.96 秒触发终止，之后保留最后一帧和当时的高度。首页动图节选前两段。参见[机器人及动作来源](../REFERENCES.md#supermimic)。仓库未分发原始动作轨迹和策略权重。
+最后一段的三值策略在原动作 14.96 秒触发终止，之后保留最后一帧和当时的高度。首页动图节选前两段。参见[机器人及动作来源](../REFERENCES.md#supermimic)。仓库未分发原始动作轨迹和 Vibed 权重。
 
 ### 深度图
 

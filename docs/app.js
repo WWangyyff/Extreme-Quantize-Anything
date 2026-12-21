@@ -27,7 +27,7 @@ function summaries(selector, rows) {
 }
 
 // A single synchronized video. Times are local to each segment in the player.
-const movie = $("video");
+const movie = $("#motion video");
 const cuts = [0, 8, 16, 23];
 const clips = ["dance1_subject2", "fallAndGetUp1_subject4", "fallAndGetUp2_subject3"];
 const colors = ["#f1f6ff", "#70ddff", "#88f1c8", "#ffc17a"];
@@ -336,17 +336,37 @@ function speech() {
     ]),
   );
 }
+const pair = $("#pair");
+const chapters = $$("#chapters button");
+for (const button of chapters) {
+  button.onclick = () => {
+    pair.currentTime = Number(button.dataset.time);
+    if (!reduced) pair.play().catch(() => {});
+  };
+}
+function markChapter() {
+  for (const [i, button] of chapters.entries()) {
+    const active = pair.currentTime >= Number(button.dataset.time)
+      && (i + 1 === chapters.length || pair.currentTime < Number(chapters[i + 1].dataset.time));
+    button.setAttribute("aria-pressed", active);
+  }
+}
+pair.ontimeupdate = markChapter;
+markChapter();
+
 function route() {
   const key = window.localDepth
     ? "depth"
-    : ["motion", "depth", "speech"].includes(location.hash.slice(1))
+    : ["transformer", "motion", "depth", "speech"].includes(location.hash.slice(1))
       ? location.hash.slice(1)
-      : "motion";
+      : "transformer";
   for (const section of $$("main section")) section.hidden = section.id !== key;
   for (const a of $$("nav a")) {
     if (a.hash === "#" + key) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
+  if (key !== "transformer") pair.pause();
+  else if (!reduced) pair.play().catch(() => {});
   if (key !== "motion") movie.pause();
   else if (!reduced) play();
   window.scrollTo(0, 0);
@@ -355,6 +375,9 @@ function language() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   for (const [el, text] of staticText) el.textContent = tr(text, el.dataset.zh);
   $("#lang").textContent = tr("中文", "English");
+  for (const link of $$(".guide, footer a")) {
+    link.href = link.href.replace(/README(?:_zh)?\.md/, tr("README.md", "README_zh.md"));
+  }
   if (!window.localDepth) {
     motion();
     speech();

@@ -14,7 +14,8 @@
       <span>Extreme Quantize Anything</span>
     </div>
     <nav aria-label="Demos">
-      <a href="#motion" data-zh="机器人">Motion</a>
+      <a href="#transformer">G1 Transformer</a>
+      <a href="#motion">G1 Vibed</a>
       <a href="#depth" data-zh="深度图">Depth</a>
       <a href="#speech" data-zh="语音转写">Speech</a>
     </nav>
@@ -24,10 +25,53 @@
   </div></header>
   <noscript>Enable JavaScript to explore the comparisons. 请启用 JavaScript 查看对比。</noscript>
   <main class="shell">
-    <section id="motion">
+    <section id="transformer">
       <div class="hero">
         <div>
-          <div class="tag">01 / SuperMimic Vibed · G1</div>
+          <div class="tag">01 / SuperMimic Transformer · Unitree G1</div>
+          <h1 data-zh="INT3 保留了 99.78% 的教师回报">INT3 retains 99.78% of teacher return</h1>
+          <p data-zh="在 BONES-SEED 的 12,949 段仿真动作上，平均归一化回报从 0.939025 变为 0.936970。">Mean normalized return went from 0.939025 to 0.936970 across 12,949 simulated BONES-SEED clips.</p>
+        </div>
+        <div class="metric"><strong>8.84×</strong><span data-zh="Actor 文件压缩倍数">Actor file compression</span></div>
+      </div>
+      <div class="grid">
+        <div>
+          <div class="player">
+            <video id="pair" muted playsinline loop controls preload="metadata" poster="media/transformer.webp" src="media/transformer.mp4" aria-label="SuperMimic Transformer · FP32 vs INT3 G64"></video>
+          </div>
+          <div class="selector" id="chapters">
+            <button data-time="0" data-zh="跳跃">Jump</button>
+            <button data-time="3" data-zh="转身">Spin</button>
+            <button data-time="7.6" data-zh="下蹲">Squat</button>
+            <button data-time="13.2" data-zh="举臂">Reach</button>
+          </div>
+          <p class="caption" data-zh="左侧为浮点教师，右侧为 INT3。两者从同一状态出发，在 MuJoCo 中独立控制 G1。视频选取了四段双方都完成的动作。">Left is the FP32 teacher, right is INT3. Each controls its own G1 from the same start in MuJoCo. Both policies completed the four selected clips.</p>
+        </div>
+        <div class="actor-card">
+          <div class="tag">BONES-SEED · INT3 G64</div>
+          <h2>SuperMimic Transformer</h2>
+          <dl>
+            <div><dt data-zh="Actor 文件">Actor file</dt><dd>0.755 MB</dd></div>
+            <div><dt data-zh="相比 FP32 压缩">Compression</dt><dd>8.84×</dd></div>
+            <div><dt data-zh="整段成功率">Clip success</dt><dd>99.429%</dd></div>
+            <div><dt data-zh="回报保留率">Return retained</dt><dd>99.78%</dd></div>
+          </dl>
+          <a class="get-actor" href="downloads/supermimic-g1-bones-int3-g64.zip" download data-zh="↓ 下载 INT3 权重">↓ Download INT3 weights</a>
+          <small data-zh="ZIP 内含权重、架构 JSON 和许可文件。仅仿真测试。">ZIP includes the Actor, architecture JSON and licenses. Simulation only.</small>
+          <a class="guide" href="https://github.com/WWangyyff/Extreme-Quantize-Anything/blob/main/supermimic/transformer/README.md#int3-g64" data-zh="加载方法与评测记录 ↗">Loading guide &amp; results ↗</a>
+        </div>
+      </div>
+      <div class="footnote">
+        <h2 data-zh="99.78% 是怎么算的？">What does 99.78% measure?</h2>
+        <p data-zh="每段动作等权，提前终止后的剩余步数计零。用 INT3 的平均归一化回报除以教师的平均值，得到回报保留率。整段成功率是另一项指标，教师为 99.444%，INT3 为 99.429%。其中 6 段仅教师完成，4 段仅 INT3 完成。">Each clip counts equally. Steps after early termination earn zero. We divide the INT3 mean normalized return by the teacher mean. Full-clip success was 99.444% for FP32 and 99.429% for INT3. Six clips succeeded only with the teacher and four only with INT3.</p>
+        <p data-zh="统计来自独立的 MuJoCo-Warp 评测，评测动作未参与量化校准，教师训练可能见过。上方视频在本机 CPU 上重新录制，权重解包后以浮点运行。未在 G1 真机验证。">The separate MuJoCo-Warp benchmark uses clips excluded from quantization calibration. The teacher may have seen them during training. The video uses new CPU rollouts with unpacked weights. No G1 hardware tests.</p>
+        <p>Training data includes Motion Data by <a href="https://bones.studio/">Bones Studio</a>. · <a href="https://github.com/MetaCircleAI/supermimic-speedrun/tree/d5a951904b001d3ab948fd5cb32b318dc69f6336/records/2026-11-26_joint_muon">MetaCircle AI · Joint Muon</a></p>
+      </div>
+    </section>
+    <section id="motion" hidden>
+      <div class="hero">
+        <div>
+          <div class="tag">02 / SuperMimic Vibed · G1</div>
           <h1 data-zh="只用 2.09 MiB，机器人还会跳舞吗？">Can a 2.09 MiB policy dance?</h1>
           <p data-zh="四个策略从相同状态出发，各自控制机器人。画面来自 MuJoCo 仿真，未在真机测试。">Four policies start from the same state and control their own G1 in MuJoCo simulation.</p>
         </div>
@@ -37,7 +81,7 @@
       <div class="player">
         <div id="legend" class="columns"></div>
         <div class="film">
-          <video muted playsinline preload="auto" poster="media/cover.webp" src="media/g1.mp4" aria-label="MuJoCo · G1"></video>
+          <video muted playsinline preload="metadata" poster="media/cover.webp" src="media/g1.mp4" aria-label="MuJoCo · G1"></video>
           <div id="stop" hidden data-zh="已终止 · 定格">Stopped · frozen</div>
         </div>
         <div id="heights" class="columns"></div>
@@ -59,7 +103,7 @@
     <section id="depth" hidden>
       <div class="hero">
         <div>
-          <div class="tag">02 / Depth Anything V2 · Small</div>
+          <div class="tag">03 / Depth Anything V2 · Small</div>
           <h1 data-zh="能看出哪边是 INT3 吗？">Can you spot INT3?</h1>
           <p data-zh="拖动分界线比较深度图。也可以隐藏标签，猜一猜哪一侧经过量化。">Drag the divider to compare depth maps, or hide the labels and guess the quantized side.</p>
         </div>
@@ -97,7 +141,7 @@
     <section id="speech" hidden>
       <div class="hero">
         <div>
-          <div class="tag">03 / Whisper · Tiny</div>
+          <div class="tag">04 / Whisper · Tiny</div>
           <h1 data-zh="哪个词听错了？">Which word changed?</h1>
           <p data-zh="同一句英语，三份模型各自转写。切换样例，查看错词、漏词和完全相同的结果。">Three independent English transcripts of the same utterance. Explore substitutions, omissions and exact matches.</p>
         </div>
@@ -119,7 +163,7 @@
     </section>
   </main>
   <footer class="shell">
-    <span data-zh="离线演示 · 所有结果均已预计算">Offline demo · Precomputed results</span>
+    <span data-zh="仿真与模型结果均已预计算">Precomputed demos</span>
     <a href="https://github.com/WWangyyff/Extreme-Quantize-Anything/blob/main/docs/README.md" target="_blank" rel="noopener" data-zh="数据来源与复现 ↗">Sources &amp; reproduction ↗</a>
   </footer>
   <script src="samples.js"></script>

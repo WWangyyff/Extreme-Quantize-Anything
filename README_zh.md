@@ -4,13 +4,19 @@
 
 **一个模型能压到多小，还能把原来的任务做好？** 我们把人形机器人策略、深度估计和语音识别模型压到 INT3、INT2 或三值，重新加载后比较动作、深度图和转写。
 
+## SuperMimic Transformer · 0.755 MB，保留 99.78% 的教师回报
+
+[**观看浮点教师与 INT3 并排仿真**](https://wwangyyff.github.io/Extreme-Quantize-Anything/?lang=zh#transformer) · [**下载 INT3 G64 权重**](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [加载指南](supermimic/transformer/README_zh.md)
+
+在 BONES-SEED 的 12,949 段 G1 仿真动作上，Actor 从 **6.679 MB 压到 0.755 MB（8.84×）**，平均归一化回报从 0.939025 变为 0.936970，整段成功率从 99.444% 变为 **99.429%**。未做真机测试。
+
 ## 2.09 MiB 的策略能让机器人跳舞吗？
 
 ![SuperMimic G1 仿真同步回放，依次为浮点、INT3、INT2 和三值策略](docs/media/motion.webp)
 
-[SuperMimic Vibed](supermimic/vibed/README_zh.md) 的Actor 三值化后从 **34.79 MiB 压到 2.09 MiB**，文件缩小 **16.7 倍**。上图是四个策略各自控制 G1 的 MuJoCo 仿真回放，未在真机测试。独立统计的 60 秒仿真跟踪成功率从 100% 变为 **98.83%**。在交互版切到「起身失败」，可以慢放查看三值策略在哪一刻失去平衡。
+[SuperMimic Vibed](supermimic/vibed/README_zh.md) 的 Actor 三值化后从 **34.79 MiB 压到 2.09 MiB**，文件缩小 **16.7 倍**。上图是四个策略各自控制 G1 的 MuJoCo 仿真回放，未在真机测试。独立统计的 60 秒仿真跟踪成功率从 100% 变为 **98.83%**。在交互版切到「起身失败」，可以慢放查看三值策略在哪一刻失去平衡。
 
-> **直接体验**　[下载仓库 ZIP](https://github.com/WWangyyff/Extreme-Quantize-Anything/archive/refs/heads/main.zip)，解压后用浏览器打开 `docs/index.html`。三个演示均可离线查看，无需 GPU、Python 或模型权重。[操作说明与素材来源](docs/README_zh.md)
+> **直接体验**　[下载仓库 ZIP](https://github.com/WWangyyff/Extreme-Quantize-Anything/archive/refs/heads/main.zip)，解压后用浏览器打开 `docs/index.html`。四个演示均可离线查看，无需 GPU、Python 或模型权重。[操作说明与素材来源](docs/README_zh.md)
 
 ## 哪些细节会先消失？
 
@@ -26,6 +32,8 @@
 这是 [Whisper Tiny](whisper/README_zh.md) 对同一句话的实际转写。G64 漏掉了 **yet**。在另一条样例里，反而只有 G64 听对了称谓。交互版可以逐句看差异，完整测试集的词错误率见下方表格。
 
 ### 模型权重
+
+**GitHub** · [SuperMimic Transformer · BONES-SEED INT3 G64](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [Apache-2.0](supermimic/transformer/README_zh.md#int3-g64)
 
 **🤗 Hugging Face** · [Depth Anything V2 Small](https://huggingface.co/wwangyyff/depth-anything-v2-small-lowbit) · [Whisper Tiny](https://huggingface.co/wwangyyff/whisper-tiny-int3) · [Whisper Base](https://huggingface.co/wwangyyff/whisper-base-int3) · [Whisper Small](https://huggingface.co/wwangyyff/whisper-small-int3)
 
@@ -66,7 +74,7 @@
 
 ## 实测结果
 
-仓库提供量化、打包、加载和评测代码及汇总结果。模型权重和数据需从上游获取。
+仓库提供量化、打包、加载和评测代码及汇总结果。仓库内含 BONES-SEED 版 INT3 G1 Transformer。原始教师和数据请从上游获取。
 
 | 模型与使用入口 | 完整方案 | 教师文件 → 部署文件 | 压缩 | 教师 → 量化后的任务表现 |
 |---|---|---:|---:|---|

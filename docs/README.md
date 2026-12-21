@@ -8,7 +8,15 @@ Open **`docs/index.html` in a browser from a local copy**. Keep the folder toget
 python docs/bundle.py runs/eqa-demo.html
 ```
 
-### Motion
+### SuperMimic Transformer
+
+[**Watch FP32 vs INT3 in simulation**](https://wwangyyff.github.io/Extreme-Quantize-Anything/?lang=en#transformer) · [**Download INT3 G64 weights**](https://wwangyyff.github.io/Extreme-Quantize-Anything/downloads/supermimic-g1-bones-int3-g64.zip) · [Loading guide](../supermimic/transformer/README.md)
+
+The FP32 teacher (left) and BONES-SEED INT3 Actor (right) start each motion at frame zero from identical states. They independently control their own G1 at 50 Hz in native MuJoCo on CPU with unpacked FP32 weights. The 25 fps replay uses a shared camera pose. Jump to the four chapters at 0 s (jump), 3 s (spin), 7.6 s (squat) and 13.2 s (reach).
+
+These are selected successful examples. The **99.78% return retention** comes from a separate 12,949-clip MuJoCo-Warp simulation benchmark. No hardware tests. Training data includes Motion Data by [Bones Studio](https://bones.studio/). The standalone HTML plays offline and links online for the weight download.
+
+### SuperMimic Vibed
 
 Choose dance, recovery or failed recovery. Drag the timeline or click the speed button for 1×, 0.5× and 0.25× playback. The numbers under the robots show pelvis height in metres.
 
@@ -20,7 +28,7 @@ Four [SuperMimic Vibed](../supermimic/vibed/README.md) policies ran independentl
 | fallAndGetUp1_subject4 | 11–19 s | 8–16 s |
 | fallAndGetUp2_subject3 | 12–19 s | 16–23 s |
 
-The last ternary rollout triggered termination at reference time 14.96 s. Its image and height freeze at that point. The README animation excerpts the first two scenes. See [motion and robot sources](../REFERENCES.md#supermimic). No raw trajectories or policy weights are bundled.
+The last ternary rollout triggered termination at reference time 14.96 s. Its image and height freeze at that point. The README animation excerpts the first two scenes. See [motion and robot sources](../REFERENCES.md#supermimic). No raw trajectories or Vibed weights are bundled.
 
 ### Depth
 

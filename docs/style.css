@@ -737,3 +737,84 @@ footer a {
     flex-wrap: wrap;
   }
 }
+
+#pair {
+  height: auto;
+  aspect-ratio: 1440/744;
+}
+#chapters {
+  margin: 16px 0 10px;
+}
+.actor-card {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 24px;
+  align-self: start;
+}
+.actor-card h2 {
+  margin-top: 6px;
+}
+.actor-card dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--edge);
+  padding: 9px 0;
+  font-size: 15px;
+}
+.actor-card dt,
+.actor-card small {
+  color: var(--mute);
+}
+.actor-card dd {
+  font-weight: 680;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.actor-card dl div:last-child dd,
+.guide,
+.footnote a {
+  color: var(--blue);
+}
+.get-actor {
+  display: block;
+  background: var(--blue);
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  color: white;
+  font-weight: 660;
+}
+.get-actor:hover {
+  background: #1938b4;
+}
+.actor-card small,
+.guide {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+@media (max-width: 610px) {
+  nav {
+    gap: 0;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  #chapters button {
+    flex: 1;
+    padding: 7px 4px;
+  }
+}
+@media (max-width: 900px) {
+  .actor-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .actor-card dl {
+    order: 1;
+    margin-bottom: 0;
+  }
+  .actor-card h2 {
+    margin-bottom: 14px;
+  }
+}

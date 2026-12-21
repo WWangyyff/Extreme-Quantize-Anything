@@ -1,4 +1,4 @@
-# Only source, documentation, curated demo media and aggregate measurements belong here.
+# Only source, documentation, one packaged Actor, curated demo media and aggregate measurements belong here.
 .DS_Store
 *.egg-info/
 __pycache__/
@@ -62,3 +62,7 @@ weights/
 
 # Curated simulation replay used by the public demo.
 !/docs/media/g1.mp4
+!/docs/media/transformer.mp4
+
+# Only the evaluated BONES-SEED Actor with metadata and licenses.
+!/docs/downloads/supermimic-g1-bones-int3-g64.zip
